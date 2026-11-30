@@ -27,6 +27,9 @@ consultation evidence via the paths in the stage summary.
   scenario/check mappings, or verify the reason for no delta.
 - Fit: task fit, requirement/prototype coverage, real integration points,
   repo-required commands, justified review budget, executable live acceptance.
+- Check the approved final source. For GitHub Actions, inspect the declared
+  repository workflow, branch push trigger, required job names and coverage of
+  project checks. Confirm the plan discloses the candidate branch publication.
 - Acceptance: interface selection, atomic criteria, justified UI mode/surfaces;
   no visual protocol for backend-only work, no blanket palette sweep for a
   local interaction fix.

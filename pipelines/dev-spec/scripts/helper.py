@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -115,6 +116,27 @@ def contract(run):
         groups.append("preflight")
     for group in groups:
         item = data["checks"][group]
+        source = item.get("source", "local")
+        if source == "github-actions" and group == "final":
+            if set(item) - {"source", "repository", "workflow", "branch", "required_jobs", "prepare"}:
+                raise ValueError("CI final accepts one source and optional prepare commands")
+            for field, pattern in (("repository", r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+"),
+                                   ("workflow", r"[A-Za-z0-9_.-]+\.ya?ml")):
+                if not isinstance(item.get(field), str) or not re.fullmatch(pattern, item[field]):
+                    raise ValueError("invalid CI " + field)
+            branch = item.get("branch", "")
+            if (not isinstance(branch, str) or not branch or branch == data["base_branch"] or branch.startswith("-")
+                    or subprocess.run(["git", "check-ref-format", "refs/heads/" + branch]).returncode):
+                raise ValueError("CI requires a valid candidate branch distinct from base")
+            jobs = item.get("required_jobs")
+            if (not isinstance(jobs, list) or not jobs or any(
+                    not isinstance(j, str) or not j.strip() for j in jobs) or len(jobs) != len(set(jobs))):
+                raise ValueError("CI requires unique, nonempty job names")
+            for command in item.get("prepare", []):
+                validate_command(command)
+            continue
+        if source != "local" or any(k in item for k in ("repository", "workflow", "branch", "required_jobs")):
+            raise ValueError("only final may select GitHub Actions")
         if not isinstance(item.get("commands"), list):
             raise ValueError(group + " needs a commands array")
         if not item["commands"] and not item.get("skip_reason"):
@@ -326,6 +348,90 @@ def initialize(args):
     return 0
 
 
+def github_pages(endpoint, field):
+    output = subprocess.check_output(["gh", "api", "--hostname", "github.com", "--paginate",
+                                      "--slurp", endpoint], timeout=60)
+    return [row for page in json.loads(output) for row in page[field]]
+
+
+def ci_evidence(group, sha):
+    repo, workflow, branch = (group[k] for k in ("repository", "workflow", "branch"))
+    api = f"repos/{repo}/actions"
+    query = urllib.parse.urlencode(dict(head_sha=sha, event="push", branch=branch, per_page=100))
+    runs = github_pages(f"{api}/workflows/{workflow}/runs?{query}", "workflow_runs")
+    if not runs:
+        return None
+    latest = max(runs, key=lambda r: (r["run_number"], r["run_attempt"]))
+    if (latest["head_sha"] != sha or latest["head_branch"] != branch or latest["event"] != "push"
+            or latest["path"] != ".github/workflows/" + workflow
+            or any(latest[k]["full_name"].lower() != repo.lower() for k in ("repository", "head_repository"))):
+        raise ValueError("CI returned a different candidate or workflow")
+    if latest["status"] != "completed":
+        return None
+    run_id, attempt = latest["id"], latest["run_attempt"]
+    result = dict(repository=repo, workflow=workflow, branch=branch, sha=sha,
+                  run_id=run_id, attempt=attempt, url=latest["html_url"],
+                  conclusion=latest["conclusion"], jobs=[], passed=False)
+    jobs = github_pages(f"{api}/runs/{run_id}/attempts/{attempt}/jobs?per_page=100", "jobs")
+    for job in jobs:
+        if job["name"] in group["required_jobs"]:
+            if job["run_id"] != run_id or job["head_sha"] != sha or job.get("run_attempt", attempt) != attempt:
+                raise ValueError("CI job belongs to another candidate or attempt")
+            result["jobs"].append({k: job[k] for k in ("id", "name", "status", "conclusion", "html_url")})
+    result["jobs"].sort(key=lambda j: j["id"])
+    result["passed"] = (latest["conclusion"] == "success"
+                        and sorted(j["name"] for j in result["jobs"]) == sorted(group["required_jobs"])
+                        and all(j["status"] == "completed" and j["conclusion"] == "success" for j in result["jobs"]))
+    return result
+
+
+def clean_head(root, run):
+    for entry in git(root, "status", "--porcelain=v1", "-z", "-uall", "--ignore-submodules=none").split(b"\0"):
+        if entry and not (entry.startswith(b"?? ") and run in (root / os.fsdecode(entry[3:])).parents):
+            raise ValueError("CI needs a clean committed candidate")
+    return git(root, "rev-parse", "HEAD").decode().strip()
+
+
+def ci_check(args, root, run, data, group, key, verify=False):
+    if args.stage != "merge":
+        raise ValueError("CI evidence is collected after the candidate is committed in merge")
+    sha = clean_head(root, run)
+    receipt = run / args.stage / "checks-final-ci.json"
+    if verify:
+        saved = read_json(receipt)
+        if saved.get("sha") != sha or any(saved.get(k) != v for k, v in key.items()):
+            raise ValueError("stale CI receipt")
+    else:
+        archive_receipt(receipt)
+        write_json(receipt, dict(key, sha=sha, passed=False))
+    deadline = time.monotonic() + getattr(args, "wait", 0)
+    while True:
+        result = ci_evidence(group, sha)
+        if result is not None:
+            break
+        if verify or time.monotonic() >= deadline:
+            raise ValueError("CI run is missing or still pending for " + sha)
+        time.sleep(min(15, max(0, deadline - time.monotonic())))
+    if clean_head(root, run) != sha or identity(root, run, data, digest(run / "plan/project.json")) != key:
+        raise ValueError("candidate or contract changed during CI validation")
+    evidence = dict(key, **result)
+    if verify:
+        if evidence != saved:
+            raise ValueError("CI attempt changed; collect a new receipt")
+    else:
+        write_json(receipt, evidence)
+    if not result["passed"]:
+        raise ValueError("CI final failed or required jobs are missing: " + result["url"])
+    print("PASS: " + result["url"])
+    return 0
+
+
+def final_source(args):
+    _, run = binding()
+    data, _ = contract(run)
+    print(data["checks"]["final"].get("source", "local"))
+
+
 def checks(args):
     root, run = binding()
     data, contract_hash = contract(run)
@@ -333,9 +439,15 @@ def checks(args):
     key = identity(root, run, data, contract_hash, group.get("input_paths"))
     before = key["tree"]
     receipt = run / args.stage / ("checks-" + args.group + ".json")
+    if group.get("source") == "github-actions":
+        if group.get("prepare") and not valid_receipt(
+                read_json(run / args.stage / "prepare-final.json"), key, "final", group["prepare"]):
+            raise ValueError("CI requires current preparation")
+        return ci_check(args, root, run, data, group, key)
     if args.reuse and not args.fresh:
         previous = read_json(args.reuse)
         if valid_receipt(previous, key, args.group, group["commands"]):
+            archive_receipt(receipt)
             write_json(receipt, dict(previous, reused_from=str(Path(args.reuse).resolve())))
             print("PASS: reused checks for this tree, contract and declared environment")
             return 0
@@ -435,8 +547,11 @@ def check_group(data, group):
 def check_receipt(args):
     root, run = binding()
     data, contract_hash = contract(run)
-    result = read_json(run / args.stage / ("checks-" + args.group + ".json"))
     group = check_group(data, args.group)
+    if group.get("source") == "github-actions":
+        key = identity(root, run, data, contract_hash)
+        return ci_check(args, root, run, data, group, key, verify=True)
+    result = read_json(run / args.stage / ("checks-" + args.group + ".json"))
     if not valid_receipt(result, identity(root, run, data, contract_hash, group.get("input_paths")), args.group, group["commands"]):
         raise ValueError("missing, failed or stale check receipt")
     print("PASS: current check receipt")
@@ -746,6 +861,8 @@ def main():
     check.add_argument("--stage", choices=["implement", "live-run", "docs", "commit", "merge"], required=True)
     check.add_argument("--reuse", help="reuse a receipt only after confirming its environment is unchanged")
     check.add_argument("--fresh", action="store_true", help="execute every command for a bounded diagnostic rerun")
+    check.add_argument("--wait", type=int, default=0, metavar="SECONDS", help="wait for CI up to this long")
+    sub.add_parser("final-source", help="print the approved final source").set_defaults(func=final_source)
     check.set_defaults(func=checks)
     receipt = sub.add_parser("receipt", help="reject missing, failed or stale check evidence")
     receipt.add_argument("--group", choices=["preflight", "implement", "docs", "final"], required=True)

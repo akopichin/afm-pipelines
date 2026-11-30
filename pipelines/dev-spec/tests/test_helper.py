@@ -99,6 +99,80 @@ class PipelineTests(unittest.TestCase):
         path.write_text(json.dumps(result))
         return path, result
 
+    def test_ci_final_tracks_the_latest_attempt_and_exact_candidate(self):
+        sha = self.git("rev-parse", "HEAD")
+        group = dict(source="github-actions", repository="owner/repo", workflow="ci.yml",
+                     branch="feature/candidate", required_jobs=["Test", "Build"])
+        self.project["checks"]["final"] = group
+        self.save_contract()
+        self.assertEqual(self.invoke("final-source", expected=0).stdout.strip(), "github-actions")
+        run = dict(id=123, run_number=10, run_attempt=2, event="push", head_sha=sha,
+                   path=".github/workflows/ci.yml", head_branch=group["branch"],
+                   repository={"full_name": group["repository"]}, head_repository={"full_name": group["repository"]},
+                   html_url="https://example.invalid/run", status="completed", conclusion="success")
+        jobs = [dict(id=i, name=name, run_id=123, run_attempt=2, head_sha=sha,
+                     status="completed", conclusion="success", html_url=f"https://example.invalid/jobs/{i}")
+                for i, name in enumerate(group["required_jobs"], 1)]
+        fixture = Path(self.temporary.name)
+        gh = fixture / "gh"
+        gh.write_text("#!" + sys.executable + "\n" + """import json, sys
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+url = urlsplit(sys.argv[-1])
+assert sys.argv[1:6] == ['api', '--hostname', 'github.com', '--paginate', '--slurp']
+if url.path == 'repos/owner/repo/actions/workflows/ci.yml/runs':
+    query = parse_qs(url.query)
+    assert query['event'] == ['push'] and query['branch'] == ['feature/candidate']
+    file = 'runs.json'
+else:
+    assert url.path == 'repos/owner/repo/actions/runs/123/attempts/2/jobs'
+    file = 'jobs.json'
+print((Path(__file__).parent / file).read_text())
+""")
+        gh.chmod(0o755)
+        def responses(latest, rows):
+            (fixture / "runs.json").write_text(json.dumps([{"workflow_runs": [dict(run, run_attempt=1), latest]}]))
+            (fixture / "jobs.json").write_text(json.dumps([{"jobs": [j]} for j in rows]))
+
+        args = ("--group", "final", "--stage", "merge")
+        local_failure = self.run / "merge/checks-final.json"
+        local_failure.parent.mkdir()
+        local_failure.write_text('{"passed":false}')
+        with patch.dict(os.environ, PATH=str(fixture) + os.pathsep + os.environ["PATH"]):
+            responses(run, jobs)
+            self.invoke("checks", *args, expected=0)
+            self.invoke("receipt", *args, expected=0)
+            recorded = json.loads((self.run / "merge/checks-final-ci.json").read_text())
+            self.assertEqual((recorded["sha"], recorded["attempt"], recorded["url"]), (sha, 2, run["html_url"]))
+            self.assertEqual(recorded["jobs"][1]["html_url"], jobs[1]["html_url"])
+            for change, rows in [
+                    ({"head_sha": "0" * 40}, jobs), ({"repository": {"full_name": "other/repo"}}, jobs),
+                    ({"path": ".github/workflows/other.yml"}, jobs), ({"status": "in_progress"}, jobs),
+                    ({"conclusion": "cancelled"}, jobs), ({}, jobs[:1]),
+                    ({}, [jobs[0], dict(jobs[1], conclusion="skipped")]),
+                    ({}, [jobs[0], dict(jobs[1], run_attempt=1)])]:
+                with self.subTest(change=change, rows=rows):
+                    responses(dict(run, **change), rows)
+                    self.invoke("receipt", *args, expected=1)
+                    self.invoke("checks", *args, expected=1)
+            responses(run, jobs)
+            self.invoke("checks", *args, expected=0)
+            self.git("commit", "--allow-empty", "-qm", "New candidate with identical tree")
+            self.invoke("receipt", *args, expected=1)
+            self.invoke("checks", *args, expected=1)
+            self.assertEqual(local_failure.read_text(), '{"passed":false}')
+            self.assertTrue(list((self.run / "merge/checks/history").glob("*-checks-final-ci.json")))
+
+    def test_ci_contract_rejects_ambiguous_sources(self):
+        group = dict(source="github-actions", repository="owner/repo", workflow="ci.yml",
+                     branch="feature/candidate", required_jobs=["Test"])
+        for extra in ({"commands": []}, {"source": "unknown"}, {"branch": "main"},
+                      {"required_jobs": []}, {"required_jobs": ["Test", "Test"]}):
+            with self.subTest(extra=extra):
+                self.project["checks"]["final"] = dict(group, **extra)
+                self.save_contract()
+                self.invoke("final-source", expected=1)
+
     def test_backend_acceptance_needs_no_ui_artifacts(self):
         self.acceptance_contract()
         self.invoke("ui-gate", expected=0)

@@ -66,9 +66,35 @@ Wait windows and recovery of failed agents follow the coordinator's
   receipt may be reused only after confirming the environment is unchanged.
 - Top-level `input_paths` includes relevant ignored inputs; all tracked and
   nonignored untracked files are included by default. Run artifacts are excluded.
-- `checks` has `implement`, `docs` and `final` groups. Each has `commands`, an
+- `checks` has `implement`, `docs` and `final` groups. Local groups have `commands`, an
   array of `{argv, cwd?, timeout?, input_paths?}`. Empty commands require `skip_reason`. Commands
   use argument arrays; shell pipelines explicitly use `bash -o pipefail -c`.
+- For final verification choose exactly one source in the approved plan.
+  Omitted `source` means `local`. To use GitHub Actions instead of local final
+  commands, set `checks.final` as below, filling in the project's actual values.
+
+  ```json
+  {
+    "source": "github-actions",
+    "repository": "OWNER/REPO",
+    "workflow": "checks.yml",
+    "branch": "feature/candidate",
+    "required_jobs": ["Build", "Test (linux)"]
+  }
+  ```
+
+  Use a candidate branch distinct from the base and the exact displayed job
+  names, including matrix variants. Verify that this workflow runs on branch
+  push and covers the required commands, dependencies and ignored inputs in CI.
+  The committing environment needs Git push access to the approved repository
+  and authenticated `gh api` with Actions read access on github.com.
+  Keep local failures and logs. Changing the final source requires plan approval.
+  After publishing the committed candidate, run
+  `helper checks --group final --stage merge --wait 1800`.
+  The latest push run and each required job in its latest attempt must complete
+  successfully. The helper records links, SHA and attempt in
+  `merge/checks-final-ci.json`. Run `helper receipt --group final --stage merge`
+  before integration to recheck that evidence against the API.
 - A group's optional `prepare` array uses the same command format for generators,
   formatters or builds that rewrite outputs. Run `helper prepare --group GROUP
   --stage STAGE`, inspect changes and freeze/review the generated candidate before

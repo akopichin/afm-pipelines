@@ -1,3 +1,7 @@
+## 2026-11-30
+
+- Select local checks or GitHub Actions as the final verification source during planning. CI validates the committed candidate and records run and job links before merge.
+
 ## 2026-11-21
 
 ### Improvement:

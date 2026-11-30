@@ -202,6 +202,11 @@ stages:
         or commands [] plus skip_reason), live {required, reason}, and review
         {risk, profiles, escalation_profiles, consultants,
         sections: [{id, reviewers, reason}]}.
+        For checks.final select exactly one source during Plan. Use local commands
+        by default. For github-actions replace commands/skip_reason with repository,
+        workflow filename, candidate branch and required_jobs per project-contract.md.
+        Confirm the workflow runs on pushes to that branch and covers all required
+        checks with reproducible inputs. Include branch publication in plan approval.
         profiles maps selected consultation/review roles to actual configured
         profile IDs; escalation_profiles maps relevant architect roles to their
         profiles even when no initial consultation is needed. Include
@@ -632,12 +637,13 @@ stages:
       If final declares prepare commands, run helper prepare --group final --stage
       commit, inspect generated edits and repeat affected review/acceptance as needed
       before freezing the candidate for checks.
-      Execute helper checks --group final --stage commit before committing, using
+      For local final only, execute helper checks --group final --stage commit before committing, using
       --reuse <receipt> only if its declared environment truly is unchanged. The
       helper rejects a mismatched tree/contract. Checks that edit files must be
       inspected and rerun until stable, then restage intended changes.
       Commit under this project's message rules, with no unsolicited attribution
-      trailers or push. Confirm a clean tree and report commit ID/check receipt.
+      trailers. Keep this stage local. Confirm a clean tree and report commit ID and any local receipt.
+      In CI mode publication and final validation follow integration preparation.
       An already clean tree needs no empty commit. Unexpected product-code changes
       after implementation require the affected review/acceptance again.
     verify:
@@ -646,7 +652,8 @@ stages:
             set -e
             helper="$(git rev-parse --git-path dev-spec/helper.py)"
             python3 "$helper" spec-verify
-            python3 "$helper" receipt --group final --stage commit
+            source=$(python3 "$helper" final-source)
+            if [ "$source" = local ]; then python3 "$helper" receipt --group final --stage commit; fi
           timeout: 2m
       max_failures: 1
       review_patience: 0
@@ -671,10 +678,16 @@ stages:
 
       If final declares prepare commands, run helper prepare --group final --stage
       merge, inspect generated edits and repeat affected review/acceptance as needed.
-      Run helper checks --group final --stage merge on the exact candidate tree.
+      With local final, keep the branch local. Run helper checks --group final
+      --stage merge on the exact candidate tree.
       Reuse the commit receipt only for the same source inputs/contract and verified
       unchanged environment, regardless of Git's "Already up to date" wording.
-      Build, UI, schema and docs checks are whatever THIS project requires.
+      With github-actions final, including when no merge is needed, commit reviewed
+      preparation changes. Verify the push destination matches the approved repository.
+      Push only the exact candidate SHA to refs/heads/<approved candidate branch>,
+      without force or tags. Run helper checks --group final --stage merge --wait 1800.
+      Pending, missing or failed CI blocks approval. Show the run and job links from
+      merge/checks-final-ci.json. Any new candidate SHA needs its own push and CI.
       Confirm clean source/base worktrees and identify the base HEAD. If the base
       advanced during preparation, integrate and validate again before proceeding.
 
@@ -685,8 +698,10 @@ stages:
       and check evidence in one merge approval dialog. A user who declines keeps
       the branch. After approval, recheck base HEAD and cleanliness; if the base
       changed, re-prepare the candidate before seeking approval of material changes.
+      For CI, run helper receipt --group final --stage merge immediately before
+      fast-forward and use the approved SHA as the fast-forward target.
       Fast-forward only from the base checkout; a race/refusal is a blocker, never
-      a reason to force/reset. Do not push. Report candidate/base IDs and the
+      a reason to force/reset. Keep the base branch local. Report candidate/base IDs and the
       validation receipt. Leave this active worktree intact; provide its cleanup
       command for after the enclosing run exits, using branch -d.
 
@@ -702,8 +717,12 @@ stages:
             set -e
             helper="$(git rev-parse --git-path dev-spec/helper.py)"
             python3 "$helper" spec-verify
-            python3 "$helper" receipt --group final --stage merge ||
-            python3 "$helper" receipt --group final --stage commit
+            source=$(python3 "$helper" final-source)
+            if [ "$source" = local ] && [ ! -f "$AFM_STAGE_DIR/checks-final.json" ]; then
+              python3 "$helper" receipt --group final --stage commit
+            else
+              python3 "$helper" receipt --group final --stage merge
+            fi
           timeout: 2m
       max_failures: 1
       review_patience: 0

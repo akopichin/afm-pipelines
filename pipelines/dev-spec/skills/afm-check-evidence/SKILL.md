@@ -42,6 +42,11 @@ check or treats a timeout as success.
   disjoint resources and a bounded worker count; builds, formatters and shared fixture
   tests need their existing ordering. More workers do not fix repeated I/O.
 
+For a GitHub Actions final gate, publish the committed integration candidate to
+the approved branch and collect its run and attempt-specific job links with the
+helper. Preserve failed local attempts. Revalidate the CI receipt before merge.
+A changed commit requires fresh CI even when its tree has the same contents.
+
 ## Bound experiments
 
 Use the calling flow's repeat, review and time budgets. Otherwise default to one

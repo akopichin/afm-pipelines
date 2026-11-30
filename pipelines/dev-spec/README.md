@@ -1,18 +1,18 @@
 # dev-spec v2
 
-[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.6.0)
+[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.7.0)
 
 macOS command when viewing on GitHub.
 
 ```sh
-open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.6.0'
+open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.7.0'
 ```
 
 Requires AFM 3.1.4+. This is a manifest-v2 package; no installation is needed.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.2.1
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.2.1 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.7.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.7.0 \
   --worktree my-dev-spec --idle-timeout 24h
 ```
 
@@ -61,10 +61,11 @@ docs                         Соня (Sonnet)
   |  Солянка checks the updated specs and documentation.
   v
 commit                       ЛинусКор (Sonnet)
-  |  Runs final checks and commits the code, specs and archive.
+  |  Runs local final checks when selected and commits the code, specs and archive.
   v
 merge                        ЛинусКор (Sonnet)
      Checks for conflicting spec changes on the current base.
+     For CI final, pushes the candidate branch and verifies GitHub Actions.
      Merges locally after user approval.
 ```
 
