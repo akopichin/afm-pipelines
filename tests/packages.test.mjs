@@ -17,7 +17,7 @@ function inspect(project,source,options) {
   assert.equal(result.status,0,result.error?.message||result.stderr||result.stdout);
   return JSON.parse(result.stdout);
 }
-for(const name of ['dev-pipeline','dev-spec','refactor','review']) {
+for(const name of ['dev-pipeline','dev-spec','dev-spec-lite','refactor','review']) {
   test(`${name} v2 resolves complete roles and options without installation`,t=>{
     const project=temporary(t),source=path.join(root,'pipelines',name),manifest=read(path.join(source,'pipeline.yaml'));
     const config=read(path.join(source,'agents.yaml')),flow=read(path.join(source,'flow.yaml'));

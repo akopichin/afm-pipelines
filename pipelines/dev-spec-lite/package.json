@@ -1,0 +1,14 @@
+{
+  "name": "afm-pipeline-dev-spec-lite",
+  "private": true,
+  "version": "1.1.0",
+  "afmRuntimeFiles": [
+    "pipeline.yaml",
+    "flow.yaml",
+    "agents.yaml",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "contracts"
+  ]
+}

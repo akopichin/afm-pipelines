@@ -1,0 +1,48 @@
+schema_version: 2
+name: dev-spec-lite
+version: 1.1.0
+description: Lightweight spec-driven development - interactive refinement with a behavior delta, a coordinator with writers, five focused reviewers, final verify and spec sync.
+entrypoint: flow.yaml
+agents: agents.yaml
+resources:
+- package.json
+- README.md
+- LICENSE
+- contracts
+roles:
+  refiner:
+    command: dev-spec-lite-refiner
+    profile: dev-spec-lite-refiner
+  coordinator:
+    command: dev-spec-lite-coordinator
+    profile: dev-spec-lite-coordinator
+  writer:
+    command: dev-spec-lite-writer
+    profile: dev-spec-lite-writer
+  docs:
+    command: dev-spec-lite-docs
+    profile: dev-spec-lite-docs
+  reviewer_correctness:
+    command: dev-spec-lite-reviewer-correctness
+    profile: dev-spec-lite-reviewer-correctness
+  reviewer_reliability:
+    command: dev-spec-lite-reviewer-reliability
+    profile: dev-spec-lite-reviewer-reliability
+  reviewer_tests:
+    command: dev-spec-lite-reviewer-tests
+    profile: dev-spec-lite-reviewer-tests
+  reviewer_simplicity:
+    command: dev-spec-lite-reviewer-simplicity
+    profile: dev-spec-lite-reviewer-simplicity
+  reviewer_spec:
+    command: dev-spec-lite-reviewer-spec
+    profile: dev-spec-lite-reviewer-spec
+  verifier:
+    command: dev-spec-lite-verifier
+    profile: dev-spec-lite-verifier
+requirements:
+  docker_auto_shim: true
+  collaboration: true
+  browser: false
+  tools:
+  - git
