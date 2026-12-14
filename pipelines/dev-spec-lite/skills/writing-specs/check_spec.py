@@ -16,7 +16,8 @@ ENTRY = re.compile(r"^- \*\*([A-Z]+-[RSEG]\d+)(?: \([^)]*\))?\.?\*\*(?: \([^)]*\
 SYMBOL = re.compile(r"^[A-Za-z_][\w.]*(?:\(\))?$")
 ID = re.compile(r"\b([A-Z]+)-([RSEG])(\d+)\b")
 ID_RANGE = re.compile(r"\b([A-Z]+)-([RSEG])(\d+)\s*[–-]\s*(?:(?:[A-Z]+-)?[RSEG])?(\d+)\b")
-EVIDENCE_REF = re.compile(r"`([^`]+\.[a-z]+)`\s*—\s*(.+)")
+BARE_PATH = re.compile(r"(?:^|\s)((?:[\w.-]+/)+[\w.-]+|[\w-]+\.(?:go|py|ts|js|yaml|yml|json|sql|html|md|proto|sh))\b")
+PATHLIKE = re.compile(r"^[\w./-]+(?:/[\w.-]+|\.[A-Za-z]{1,5})$")
 CODE = re.compile(r"`([^`]+)`")
 MAX_WORDS = 25
 
@@ -69,25 +70,36 @@ def expand_ranges(text):
 
 
 def evidence_problems(ev_lines, repo):
+    """Each ';' part of Evidence names a file (the first backticked token that is a repository file or
+    looks like a path) and then symbols that must occur in it."""
     problems = []
     for ev in ev_lines:
         for part in ev.split(";"):
-            m = EVIDENCE_REF.search(part)
-            if not m:
+            tokens = CODE.findall(part)
+            if not tokens:
                 continue
-            path = repo / m.group(1)
-            if not path.is_file():
-                problems.append(f"no file {m.group(1)}")
+            # A path may also be written without backticks: "internal/x.go — `Symbol`".
+            bare = BARE_PATH.search(CODE.sub(" ", part))
+            if bare:
+                tokens.insert(0, bare.group(1))
+            idx = next((i for i, t in enumerate(tokens) if (repo / t).is_file()), None)
+            if idx is None:
+                idx = next((i for i, t in enumerate(tokens) if PATHLIKE.match(t)), None)
+                if idx is None:
+                    # An abbreviation or a bare symbol cannot be checked against anything.
+                    problems.append(f"no file path in '{part.strip()[:60]}'")
+                else:
+                    problems.append(f"no file {tokens[idx]}")
                 continue
-            text = path.read_text(encoding="utf-8", errors="replace")
-            for sym in CODE.findall(m.group(2)):
+            text = (repo / tokens[idx]).read_text(encoding="utf-8", errors="replace")
+            for sym in tokens[idx + 1:]:
                 # Only identifiers are checked; SQL, selectors and prose in backticks are not symbols.
                 sym = sym.lstrip("#")
                 if not SYMBOL.match(sym):
                     continue
                 name = sym.split(".")[-1].strip("()")
                 if name and name not in text:
-                    problems.append(f"{m.group(1)}: no symbol {sym}")
+                    problems.append(f"{tokens[idx]}: no symbol {sym}")
     return problems
 
 

@@ -38,8 +38,8 @@ Write it so it can be checked:
 Leave out what nobody outside can observe: log lines, stopping a ticker, struct fields, which
 helper is constructed inside.
 
-Evidence names the file from the repository root and the symbol or test that proves the rule, no
-line numbers. When the rule speaks of several symbols ("каждый job-воркер"), Evidence lists each of
+Evidence names the file from the repository root, in full and without abbreviations, and the
+symbol or test that proves the rule, no line numbers. When the rule speaks of several symbols ("каждый job-воркер"), Evidence lists each of
 them. A number in the rule is proved by its constant: list the constant next to the function. A
 test is evidence only if it calls the code the rule is about.
 
@@ -90,7 +90,8 @@ your own spec, keep the owner's version and replace yours with the link.
    (`grep -rhoE '\*\*PFX-[RSEG][0-9]+' specs/ | sort -u`); a range that is full gets a new range,
    noted in the README map.
 5. Check every fact of step 1 against the new text: each is present once, with its conditions,
-   numbers and words like "только", "не", "после" intact. Check every new statement against the
+   numbers and words like "только", "не", "после" intact. A fact you leave out on purpose (nobody
+   outside can observe it) is listed in your report with the reason; it never disappears silently. Check every new statement against the
    code; one you cannot prove goes to Gaps.
 6. Run `python3 <this skill's folder>/check_spec.py <new spec or dir> --repo <repo root> --old-git
    <base commit>` (or `--old <file or dir>` for a copy): lost IDs (an ID named in a Scope line as
