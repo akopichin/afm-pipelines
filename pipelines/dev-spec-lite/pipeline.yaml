@@ -1,6 +1,6 @@
 schema_version: 2
 name: dev-spec-lite
-version: 1.1.0
+version: 1.2.0
 description: Lightweight spec-driven development - interactive refinement with a behavior delta, a coordinator with writers, five focused reviewers, final verify and spec sync.
 entrypoint: flow.yaml
 agents: agents.yaml
@@ -9,6 +9,7 @@ resources:
 - README.md
 - LICENSE
 - contracts
+- skills
 roles:
   refiner:
     command: dev-spec-lite-refiner

@@ -1,14 +1,22 @@
 # Specs and deltas
 
 Specs live in `specs/<domain>/spec.md`, one responsibility per file, indexed in
-`specs/README.md`. A spec follows the project's existing format; if the project has
-none, use: Scope - Terms - Requirements - Errors - Gaps.
+`specs/README.md`. How to write a requirement, Evidence, Terms, Gaps and how to change a spec
+without losing facts is the writing-specs skill: `$AFM_PIPELINE_DIR/skills/writing-specs/SKILL.md`.
+The project's `specs/README.md` comes first; the skill fills in what it leaves open.
 
 - IDs are stable and never renumbered: `<PFX>-Rnn` requirement, `<PFX>-Snn` scenario
-  (GIVEN / WHEN / THEN), `<PFX>-Enn` error, `<PFX>-Gnn` gap.
+  (GIVEN / WHEN / THEN), `<PFX>-Enn` error, `<PFX>-Gnn` gap. An ID another spec refers to keeps
+  its full meaning: a MODIFIED requirement may extend it, not narrow it silently.
+- A requirement is one rule of behaviour checked against one place in the code, with its own
+  conditions and exceptions; a fact owned by another spec is a link to its ID.
 - Every requirement has Evidence: a file path plus a symbol or test name, no line numbers.
-- A spec file stays under 350 lines / 12 KB. On overflow split it into subdomains that
-  share the prefix; never drop requirements to fit. Update `specs/README.md`.
+- Size limits are the project's; without them 350 lines and 12 000 characters. On overflow split
+  into subdomains that share the prefix; never drop requirements to fit. Update `specs/README.md`.
+- Check the specs after every change:
+  `python3 "$AFM_PIPELINE_DIR/skills/writing-specs/check_spec.py" specs --repo . --old-git <base>`
+  where `<base>` is `git merge-base HEAD <Base branch from brief.md>`: no lost IDs, no broken
+  Evidence, no IDs mentioned but defined nowhere.
 
 ## delta.md
 

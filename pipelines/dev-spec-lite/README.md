@@ -13,7 +13,9 @@ afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v
 
 Configure Docker autoShim, collaboration and provider credentials in AFM first.
 The project keeps its specs in `specs/<domain>/spec.md` (small files, stable IDs,
-see [spec format](contracts/spec-format.md)).
+see [spec format](contracts/spec-format.md)). Requirements are written by the bundled
+[writing-specs](skills/writing-specs/SKILL.md) skill: one rule of behaviour per entry, proved by code,
+a neighbour's fact linked by its ID.
 
 ## Stages
 
@@ -29,7 +31,8 @@ implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands in
   |                           medium. Max 2 rounds per unit, then it asks you instead of failing.
   |  Final verify: Sol 6.2 medium over the whole change, up to 3 corrections, stalemate patience 2.
   v
-docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, runs checks, commits.
+docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, checks the specs (no lost IDs, live
+  |                           Evidence and links), runs checks, commits.
   v
 merge       Interactive: asks, then merges locally into the base branch. Never pushes.
 ```

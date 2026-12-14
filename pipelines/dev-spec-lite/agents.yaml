@@ -110,7 +110,7 @@ collaboration:
       title: Spec conformance
       command: dev-spec-lite-reviewer-spec
       delegate: false
-      instructions: "Read $AFM_PIPELINE_DIR/contracts/review.md. Perspective: conformance to the approved delta in refine/delta.md and to retained spec requirements; flag missing or contradicting behavior and work outside the delta. Read-only; return one final result."
+      instructions: "Read $AFM_PIPELINE_DIR/contracts/review.md and $AFM_PIPELINE_DIR/skills/writing-specs/SKILL.md. Perspective: conformance to the approved delta in refine/delta.md and to retained spec requirements; flag missing or contradicting behavior and work outside the delta, and spec changes that narrow an ID other specs refer to or drop a fact. Read-only; return one final result."
     dev-spec-lite-verifier:
       title: Final verify
       command: dev-spec-lite-verifier

@@ -3,6 +3,7 @@
 name: dev-spec-lite
 description: "Refine with the user, implement with TDD, review with five focused reviewers, sync specs, commit"
 worktrees: true
+skills_dir: ./skills
 collaboration:
   mode: assistants
 prompt: |
@@ -35,6 +36,7 @@ stages:
     agents: [implementation]
     interactive: true
     browser: false
+    skills: [writing-specs]
     artifacts:
       - {name: brief, path: ./brief.md}
       - {name: delta, path: ./delta.md}
@@ -74,13 +76,15 @@ stages:
     command: dev-spec-lite-docs
     agents: [auto]
     browser: false
+    skills: [writing-specs]
     artifacts:
       - {name: summary, path: ./execution_summary.md}
     prompt: |
       Apply refine/delta.md to the project specs by requirement ID, following
-      $AFM_PIPELINE_DIR/contracts/spec-format.md: rewrite only the changed requirements,
-      keep each spec file within 350 lines (split into subdomains if needed) and
-      update specs/README.md. Update other docs/CHANGELOG only where the project
+      $AFM_PIPELINE_DIR/contracts/spec-format.md and the writing-specs skill: rewrite only the
+      changed requirements, check each new statement against the code, keep each spec within the
+      project's size limits (split into subdomains if needed) and update specs/README.md. Run the
+      check_spec.py command from spec-format.md and fix what it reports before committing. Update other docs/CHANGELOG only where the project
       rules require it. Run the brief's Checks, then commit code and specs together
       using the project's commit conventions (language, no co-author trailers).
       If delta.md says "No behavior change", skip specs and only commit.
