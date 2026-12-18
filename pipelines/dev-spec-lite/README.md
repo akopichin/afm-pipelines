@@ -6,8 +6,8 @@ No frozen helpers, receipts, fingerprints or C4 gates - the project's own test a
 lint commands are the checks. Requires AFM 3.1.4+.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.9.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.9.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.10.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.10.0 \
   --worktree my-change --idle-timeout 24h
 ```
 
@@ -32,7 +32,9 @@ implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands in
   |                           always; reliability and simplicity (Opus 5.5 medium) only when the diff
   |                           touches concurrency/I-O/shutdown or adds files, types or ~150+ lines.
   |                           Max 2 rounds per unit, then it asks you instead of failing.
-  |  Final verify: Sol 6.2 medium over the whole change, up to 3 corrections, stalemate patience 2.
+  |  Final verify: Sol 6.2 medium; reads the review packs and checks only code changed after review
+  |  (file hashes), the seams between units and uncovered requirements; up to 3 corrections,
+  |  stalemate patience 2.
   v
 docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, checks the specs (no lost IDs, live
   |                           Evidence and links), runs checks, commits.

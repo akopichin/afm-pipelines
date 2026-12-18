@@ -63,7 +63,7 @@ stages:
           command: dev-spec-lite-verifier
           timeout: 20m
           prompt: |
-            Read $AFM_PIPELINE_DIR/contracts/review.md and review the whole change
+            Read $AFM_PIPELINE_DIR/contracts/review.md and follow its Final verify section
             against the approved brief and delta. Run only the non-mutating commands
             from the brief's Checks (tests); skip anything that rewrites files.
             Block only critical/major problems with a concrete failing scenario.

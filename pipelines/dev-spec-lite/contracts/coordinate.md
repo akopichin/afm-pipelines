@@ -34,7 +34,9 @@ writer's goes back to the same writer as a linked request.
 Freeze the worktree while reviewing: no edits, no writer tasks. Write the review pack
 `$AFM_STAGE_DIR/review/<unit>.md` once, from what step 3 already gathered: baseline commit,
 changed and new files, each check command with its exit code and the failing tail if any,
-and every delta requirement ID with the test that covers it (or "no test").
+and every delta requirement ID with the test that covers it (or "no test"). End it with
+`sha256sum <changed and new files>` of the frozen tree; refresh these hashes whenever the unit
+is reviewed again. The final verify uses them to skip code that has not changed since review.
 
 Pick perspectives from the diff. Always: correctness, tests, spec. Add reliability only when
 the change touches concurrency, shared state, I/O, retries, timeouts, cancellation, shutdown

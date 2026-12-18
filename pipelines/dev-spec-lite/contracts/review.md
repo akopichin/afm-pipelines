@@ -3,14 +3,28 @@
 Review the change in the current worktree. Read the approved brief and delta in
 the sibling `refine/` stage (`brief.md`, `delta.md`; resolve it from the parent of
 `$AFM_STAGE_DIR`) and the project's AGENTS.md. Your request names the unit and its review
-pack: baseline commit, changed files, check results and the requirement-to-test map. Review
-only that scope with `git diff <baseline> -- <files>` plus `git status` for new files (the final
-verify has no pack: the whole change against `<base>` from brief.md). Read changed code
-together with its callers, not only the diff.
+pack: baseline commit, changed files, check results, the requirement-to-test map and file
+hashes. Review only that scope with `git diff <baseline> -- <files>` plus `git status` for new
+files. Read changed code together with its callers, not only the diff.
+
+`specs/` is updated by the docs stage after implement: untouched specs are not a finding.
 
 Read-only: do not edit files, commit, install tools or start the app. Checks the pack
 reports as passed are evidence: do not re-run them. Run nothing heavier than a single
 targeted test to confirm a suspicion.
+
+## Final verify
+
+The units were already reviewed; do not repeat that work. Read `review/*.md` and
+`execution_summary.md` in `$AFM_STAGE_DIR`. Your scope is the whole change against `<base>`
+from brief.md, narrowed to:
+- files whose `sha256sum` differs from the hashes in their pack, and changed files in no pack:
+  review them in full;
+- the seams between units: calls and shared data across files of different units;
+- delta requirements that no unit covered.
+
+If every hash matches and there is one unit, confirm that and the Checks result and stop.
+Without review packs, review the whole change.
 
 ## What to report
 

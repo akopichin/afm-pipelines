@@ -115,4 +115,4 @@ collaboration:
       title: Final verify
       command: dev-spec-lite-verifier
       delegate: false
-      instructions: "Perform the final bounded read-only review of the whole change with the review contract. Do not edit project files or delegate."
+      instructions: "Perform the final bounded read-only review with the Final verify section of the review contract: only code changed after unit review, the seams between units and uncovered requirements. Do not edit project files or delegate."
