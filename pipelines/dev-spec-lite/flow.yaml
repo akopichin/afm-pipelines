@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/akopichin/afm/main/schema/flow.schema.json
 # Run with AFM 3.1.4+: afm run --pipeline <package-source> --worktree <name>
 name: dev-spec-lite
-description: "Refine with the user, implement with TDD, review with five focused reviewers, sync specs, commit"
+description: "Refine with the user, implement with TDD, review with up to five focused reviewers, sync specs, commit"
 worktrees: true
 skills_dir: ./skills
 collaboration:

@@ -1,7 +1,7 @@
 # dev-spec-lite
 
 Lightweight spec-driven development for small and medium projects: one interactive
-refinement, a coordinator with writers, five focused reviewers, a final verify and a spec sync.
+refinement, a coordinator with writers, up to five focused reviewers, a final verify and a spec sync.
 No frozen helpers, receipts, fingerprints or C4 gates - the project's own test and
 lint commands are the checks. Requires AFM 3.1.4+.
 
@@ -25,10 +25,13 @@ refine      Opus 5.5 medium   Interactive: reads code and specs, asks one questi
   v
 implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands independent ones (disjoint
   |                           files) to two writers (team, TDD for delta behavior only, comments <= 2 lines),
-  |                           keeps a ledger. After each unit or batch it spawns five one-shot reviewers
-  |                           (critical/major only, every finding needs a failing scenario): correctness,
-  |                           reliability, tests, simplicity on Opus 5.5 medium; spec conformance on Sol 6.2
-  |                           medium. Max 2 rounds per unit, then it asks you instead of failing.
+  |                           keeps a ledger. After each unit or batch it writes a review pack (diff scope,
+  |                           check results, requirement-to-test map) and spawns one-shot reviewers that
+  |                           reuse it (critical/major only, every finding needs a failing scenario):
+  |                           correctness and tests on Opus 5.5 medium, spec conformance on Sol 6.2 medium
+  |                           always; reliability and simplicity (Opus 5.5 medium) only when the diff
+  |                           touches concurrency/I-O/shutdown or adds files, types or ~150+ lines.
+  |                           Max 2 rounds per unit, then it asks you instead of failing.
   |  Final verify: Sol 6.2 medium over the whole change, up to 3 corrections, stalemate patience 2.
   v
 docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, checks the specs (no lost IDs, live
