@@ -16,7 +16,7 @@ docker:
         to: env:CLAUDE_CODE_OAUTH_TOKEN
     dev-pipeline-default-writer-opus:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: xhigh
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
@@ -34,7 +34,7 @@ docker:
         to: env:CLAUDE_CODE_OAUTH_TOKEN
     dev-pipeline-default-coordinator-plan:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: xhigh
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
@@ -59,14 +59,14 @@ docker:
       reasoning: xhigh
     dev-pipeline-architect:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: xhigh
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
         to: env:CLAUDE_CODE_OAUTH_TOKEN
     dev-pipeline-ux:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: xhigh
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN

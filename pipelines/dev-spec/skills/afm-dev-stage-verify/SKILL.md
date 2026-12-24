@@ -62,7 +62,9 @@ Inspect the actual change against the approved plan, delta and project
 contract, plus linked team-review and check evidence.
 
 - Required task and scenario coverage; each changed file belongs to an approved task.
-- The selected risk-based review policy ran; unselected reviewers are not missing work.
+- Each section was reviewed by correctness, tests and spec, by the plan's minimum, and by the
+  reliability, design and security reviewers its diff calls for; team-review.md gives the reason.
+  Other unselected reviewers are not missing work.
 - UI selected: inspect `ui-preview.json`, actual observations and selected
   prototype/reference pairs. Backend-only work needs no previews.
 - Apply the afm-review-work threshold to baseline and newly reported defects.

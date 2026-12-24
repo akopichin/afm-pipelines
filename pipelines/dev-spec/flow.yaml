@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/akopichin/afm/main/schema/flow.schema.json
-# Run with AFM 3.1.4+: afm run --pipeline <package-source>.
+# Run with AFM 3.5.0+: afm run --pipeline <package-source>.
 # Python 3, Node.js 18+ and the named commands/profiles are required.
 # The helper's --help and source describe the project contract and helper commands.
 name: dev-spec
@@ -260,7 +260,7 @@ stages:
       can replace their recipes or profiles for this run.
       Keep consultants independent from the implementation writer and inspect
       their actual command recipes when recording the review contract.
-      For correctness, design, tests and security reviews, use the configured
+      For correctness, design, tests, spec, reliability and security reviews, use the configured
       collaboration profile whose command matches this run's AI verify command
       in bootstrap/flow.yaml. It shares the verifier's model and reasoning;
       the package default is GPT-6.1 Sol with xhigh. Do not silently substitute
@@ -273,14 +273,18 @@ stages:
       profile IDs. If a required perspective or escalation has no suitable profile,
       resolve the missing configuration with the user before approving the plan.
 
-      Review budget follows risk, with a reason per selected/skipped perspective:
-      - small: one coherent change without risky boundaries; no mandatory consultants
-        or section reviews, final independent implement gate covers all perspectives;
+      Reviewers of a section are chosen in Implement from its finished diff: always
+      correctness, tests and spec; reliability, design and security when the diff
+      calls for them. Record in review.sections only the minimum the risk requires;
+      the diff can add to it, never remove from it:
+      - small: one coherent change without risky boundaries; no mandatory consultants,
+        an empty minimum;
       - normal: consult a relevant specialist only for an unresolved design question;
-        one correctness section review, adding design/tests only for a concrete risk;
+        name design/security in the minimum only for a concrete risk;
       - high: concurrency, persistence, broad refactors or trust boundaries require
-        independent architecture consultation and correctness/tests section reviews;
-        add security for changed trust boundaries, design for structural risk.
+        independent architecture consultation; the minimum names security for changed
+        trust boundaries and design for structural risk.
+      Count at least three reviewers per section in the projected helper count.
       UX consultation is useful for new/ambiguous interactions or prototypes, not
       obligatory for every task. Keep sections coherent; no microscopic sections
       created just to trigger more review. Spawn the selected consultants using
@@ -343,8 +347,14 @@ stages:
       max_failures: 2
       review_patience: 0
 
-  - id: implement
-    name: "Implement and review according to risk"
+  # The shared pack brings the choice of reviewers by the diff; the rest of the stage is this pipeline's own.
+  - use:
+      git: https://github.com/akopichin/afm-pipelines.git
+      ref: stages-v1.0.0
+      path: stages/implement
+    id: implement
+    name: "Implement and review by the diff"
+    artifacts: []
     depends_on: [plan]
     inputs: [plan.plan, plan.project, {ref: plan.grooming, optional: true}, {ref: plan.delta, optional: true}]
     command: dev-spec-default-coordinator-work
@@ -381,8 +391,13 @@ stages:
       preflight --stage implement. Hand a passing receipt to each selected reviewer.
       Return product failures to the writer before calling Sol. Diagnose missing
       tooling or timeout separately. Repeat for each materially changed candidate.
-      Reviews follow project.json's selected perspectives per section. Spawn a fresh
-      helper per selected section/perspective/round using review.profiles and the exact
+      Once a section's writer is done, choose its reviewers from the finished diff by
+      ${pack.dir}/contracts/perspectives.md; project.json's perspectives for the section
+      are the minimum. Here simplicity is the design perspective, and a perspective
+      without an entry in review.profiles uses the profile of the AI verify command.
+      The diff's additions stay within the approved plan and need no new approval;
+      record them with the reason in team-review.md. Spawn a fresh
+      helper per chosen section/perspective/round using review.profiles and the exact
       review/check skill paths above. Keep the candidate stable until the batch ends.
       Save committed result IDs/findings/dispositions in team-review.md, updating rather
       than repeatedly appending the same finding. Deduplicate corrections per writer;

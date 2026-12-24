@@ -1,0 +1,21 @@
+schema_version: 2
+kind: stage
+name: refine
+version: 1.0.0
+description: Interactive refinement of a task - reads code and specs, asks one question at a time, writes brief.md and delta.md and gets the user's approval. Needs git and python3.
+resources:
+- contracts
+- skills
+stage:
+  name: "Refine the task"
+  agents: [implementation]
+  interactive: true
+  browser: false
+  skills: [writing-specs]
+  skills_dir: skills
+  artifacts:
+    - {name: brief, path: ./brief.md}
+    - {name: delta, path: ./delta.md}
+  prompt: |
+    Read and follow ${pack.dir}/contracts/refine.md and
+    ${pack.dir}/contracts/spec-format.md. Do not edit project files.

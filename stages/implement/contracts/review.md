@@ -1,8 +1,7 @@
 # Review contract
 
-Review the change in the current worktree. Read the approved brief and delta in
-the sibling `refine/` stage (`brief.md`, `delta.md`; resolve it from the parent of
-`$AFM_STAGE_DIR`) and the project's AGENTS.md. Your request names the unit and its review
+Review the change in the current worktree. Read the approved `brief.md` and `delta.md`
+(your request gives the paths) and the project's AGENTS.md. Your request names the unit and its review
 pack: baseline commit, changed files, check results, the requirement-to-test map and file
 hashes. Review only that scope with `git diff <baseline> -- <files>` plus `git status` for new
 files. Read changed code together with its callers, not only the diff.

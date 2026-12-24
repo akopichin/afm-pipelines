@@ -79,14 +79,18 @@ your own spec, keep the owner's version and replace yours with the link.
 
 ## Rewriting an existing spec
 
-1. List the facts of every entry of the old spec before writing.
+1. List the facts of every entry of the old spec before writing, as a table `| old ID | fact | where now |`;
+   fill the last column as you write. Save it where the caller asks (a pipeline names the file): a reviewer
+   checks the new text against it.
 2. For every ID, find who refers to it: `grep -rn 'PFX-R12\b' specs/ docs/`. An ID others refer to
    keeps its full meaning; do not narrow it. An ID may move to another spec only together with its
    meaning, and the referrers are updated or listed for update.
 3. Do not delete a published ID silently. If its fact belongs to another spec, follow the project
    README's rule for moved IDs; when it has none, name the moved IDs and their new owner in one
    line of Scope ("WORK-R05–R07 перенесены в BOOT-R11–R14") instead of keeping empty entries.
-4. Write the new text. A fact you split off gets an ID from the free part of the spec's range
+4. Write the new text. Keep the wording of a fact unless its entry is split, merged or moved: a paraphrase is
+   where conditions and consequences change unnoticed ("shifts the next poll" for "the next pass starts at
+   once"). A fact you split off gets an ID from the free part of the spec's range
    (`grep -rhoE '\*\*PFX-[RSEG][0-9]+' specs/ | sort -u`); a range that is full gets a new range,
    noted in the README map.
 5. Check every fact of step 1 against the new text: each is present once, with its conditions,
@@ -98,7 +102,11 @@ your own spec, keep the owner's version and replace yours with the link.
    moved counts as kept), Evidence that points nowhere, IDs mentioned but defined nowhere, size in
    characters and growth against the original, narrowed IDs others refer to. Pass the project's
    limits with `--max-lines` and `--max-chars` when they differ from 350 and 12000.
-7. Over the size limit, first remove duplicates of neighbours and implementation details; then
+7. For review, `python3 <this skill's folder>/review_pack.py --repo <root> --old-git <base> --out <dir>`
+   writes per changed spec the changed entries old and new side by side, the new and removed entries, and
+   every reference the change added with the text of its target; `--dups` adds names that the text of
+   several specs repeats. A reviewer reads these instead of whole specs.
+8. Over the size limit, first remove duplicates of neighbours and implementation details; then
    split off a coherent subdomain with its own ID range. Never drop a fact to fit.
 
 ## Writing specs for a project that has none
@@ -111,8 +119,9 @@ your own spec, keep the owner's version and replace yours with the link.
    ones instead of restating them. Every requirement gets Evidence; anything you cannot prove goes
    to Gaps.
 3. Check the whole set: `check_spec.py specs --repo .` reports sizes, broken Evidence and IDs
-   mentioned but defined nowhere. Then read the specs side by side for the same fact in two places
-   and for the same concept under two words.
+   mentioned but defined nowhere. `review_pack.py --repo . --old-git <commit before the specs> --out <dir>
+   --dups` lists every reference with its target and the names several specs repeat. Then read the specs
+   side by side for the same fact in two places and for the same concept under two words.
 
 ## Red flags
 

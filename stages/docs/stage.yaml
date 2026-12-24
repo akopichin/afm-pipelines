@@ -1,0 +1,30 @@
+schema_version: 2
+kind: stage
+name: docs
+version: 1.0.0
+description: Applies an approved delta to the project specs by requirement ID, runs the brief's checks and commits code and specs together. Never pushes. Needs git and python3.
+resources:
+- contracts
+- skills
+params:
+  brief_stage: {default: refine}
+stage:
+  name: "Sync specs and commit"
+  agents: [auto]
+  browser: false
+  skills: [writing-specs]
+  skills_dir: skills
+  artifacts:
+    - {name: summary, path: ./execution_summary.md}
+  prompt: |
+    The approved brief.md and delta.md are in the sibling stage directory
+    ${params.brief_stage}/ (next to $AFM_STAGE_DIR). Apply the delta to the project specs by
+    requirement ID, following ${pack.dir}/contracts/spec-format.md and the writing-specs
+    skill: rewrite only the changed requirements, check each new statement against the code,
+    keep each spec within the project's size limits (split into subdomains if needed) and
+    update specs/README.md. Run the check_spec.py command from spec-format.md and fix what it
+    reports before committing. Update other docs/CHANGELOG only where the project rules
+    require it. Run the brief's Checks, then commit code and specs together using the
+    project's commit conventions (language, no co-author trailers).
+    If delta.md says "No behavior change", skip specs and only commit.
+    Do not push.

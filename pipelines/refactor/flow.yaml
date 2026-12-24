@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/akopichin/afm/main/schema/flow.schema.json
-# Run with AFM 3.1.4+: afm run --pipeline <package-source>.
+# Run with AFM 3.5.0+: afm run --pipeline <package-source>.
 # Run: AFM_COLLABORATION=1 AFM_BROWSER=1 afm run pipelines/refactor/flow.yaml --idle-timeout 24h
 name: refactor
 description: "Explore architecture, discuss changes in a live 3D map, and approve a refactoring plan"

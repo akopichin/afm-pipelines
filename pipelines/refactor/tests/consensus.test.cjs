@@ -10,7 +10,7 @@ function fixture(t) {
   const run = fs.mkdtempSync(path.join(os.tmpdir(), 'refactor-consensus-'));
   const dir = path.join(run, 'analyze');fs.mkdirSync(dir);
   const toolkit = path.join(run, 'scope/toolkit');fs.mkdirSync(toolkit,{recursive:true});
-  fs.writeFileSync(path.join(toolkit,'bindings.json'),JSON.stringify({schema_version:2,pipeline:'refactor',roles:{architect_a:{executor:'claude-opus-5-5',profile:'a',command:'a'},architect_b:{executor:'gpt-6.1-sol',profile:'b',command:'b'}}}));
+  fs.writeFileSync(path.join(toolkit,'bindings.json'),JSON.stringify({schema_version:2,pipeline:'refactor',roles:{architect_a:{executor:'claude-opus-5-6',profile:'a',command:'a'},architect_b:{executor:'gpt-6.1-sol',profile:'b',command:'b'}}}));
   t.after(() => fs.rmSync(run, {recursive:true, force:true}));
   const write = (name, data) => fs.writeFileSync(path.join(dir, name), JSON.stringify(data, null, 2));
   const read = name => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
@@ -19,14 +19,14 @@ function fixture(t) {
   write('source.json', doc.source);write('architecture.json', doc);
   const consensus = {schema_version:2, source_fingerprint:doc.source.fingerprint, ranking_policy:'benefit_then_ease',
     summary:'Both reports agree on the concrete coupling problem.', dispositions:[], joint_findings:[], open_questions:[]};
-  for (const [reviewer, model] of [['architect_a','claude-opus-5-5'],['architect_b','gpt-6.1-sol']]) {
+  for (const [reviewer, model] of [['architect_a','claude-opus-5-6'],['architect_b','gpt-6.1-sol']]) {
     write(reviewer+'-findings.json', {schema_version:3, reviewer, executor:model, source:doc.source,
       architecture_notes:'Source inspected: API and imports share pricing rules.', limitations:[], findings:doc.findings});
     for (const f of doc.findings)consensus.dispositions.push({reviewer, finding_id:f.id, status:'accepted', merged_finding_ids:[f.id], reason:'Confirmed from source.'});
   }
   write('consensus.json', consensus);
   function approve() {
-    for (const [reviewer, model] of [['architect_a','claude-opus-5-5'],['architect_b','gpt-6.1-sol']])
+    for (const [reviewer, model] of [['architect_a','claude-opus-5-6'],['architect_b','gpt-6.1-sol']])
       write(reviewer+'-approval.json',{reviewer,executor:model,packet_sha256:digest(dir),verdict:'pass',ranking_accepted:true,
         finding_ids:read('architecture.json').findings.map(f=>f.id),proposal_ids:read('architecture.json').proposals.map(p=>p.id),
         blocking_issues:[],rationale:'Reviewed source, merged coverage and priority tradeoffs.'});

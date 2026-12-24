@@ -1,3 +1,10 @@
+## 2026-12-24
+
+### Improvement:
+
+- Use Claude Opus 5.6 for the Opus roles. Requires AFM 3.5.0 or later: older AFM images may not know the model.
+- Choose section reviewers from the finished diff instead of the plan: correctness, tests and spec always; reliability, design and security when the diff calls for them. The plan's risk sets a minimum. The rules come from the shared `implement` stage pack.
+
 ## 2026-11-30
 
 - Select local checks or GitHub Actions as the final verification source during planning. CI validates the committed candidate and records run and job links before merge.

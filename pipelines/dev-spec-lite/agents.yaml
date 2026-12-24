@@ -2,7 +2,7 @@ docker:
   agents:
     dev-spec-lite-refiner:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: medium
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
@@ -30,28 +30,35 @@ docker:
         to: env:CLAUDE_CODE_OAUTH_TOKEN
     dev-spec-lite-reviewer-correctness:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: medium
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
         to: env:CLAUDE_CODE_OAUTH_TOKEN
     dev-spec-lite-reviewer-reliability:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: medium
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
         to: env:CLAUDE_CODE_OAUTH_TOKEN
     dev-spec-lite-reviewer-tests:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       reasoning: medium
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
         to: env:CLAUDE_CODE_OAUTH_TOKEN
     dev-spec-lite-reviewer-simplicity:
       type: claude
-      model: claude-opus-5-5
+      model: claude-opus-5-6
+      reasoning: medium
+      auth:
+        from: env:CLAUDE_CODE_OAUTH_TOKEN
+        to: env:CLAUDE_CODE_OAUTH_TOKEN
+    dev-spec-lite-reviewer-security:
+      type: claude
+      model: claude-opus-5-6
       reasoning: medium
       auth:
         from: env:CLAUDE_CODE_OAUTH_TOKEN
@@ -75,7 +82,7 @@ collaboration:
       title: Coordinator
       command: dev-spec-lite-coordinator
       delegate: false
-      instructions: "Follow $AFM_PIPELINE_DIR/contracts/coordinate.md: split the approved delta into units, hand independent units to the writers, review each unit or batch with spawned reviewers, keep the ledger. Do not implement a unit while its writer is active."
+      instructions: "Follow the coordinator contract named in the stage prompt: split the approved delta into units, hand independent units to the writers, review each unit or batch with spawned reviewers, keep the ledger. Do not implement a unit while its writer is active."
     dev-spec-lite-writer:
       title: Writer
       command: dev-spec-lite-writer
@@ -90,27 +97,32 @@ collaboration:
       title: Correctness
       command: dev-spec-lite-reviewer-correctness
       delegate: false
-      instructions: "Read $AFM_PIPELINE_DIR/contracts/review.md. Perspective: correctness - logic errors, wrong results, data loss and regressions in supported behavior. Read-only; return one final result."
+      instructions: "Read the review contract named in your request. Perspective: correctness - logic errors, wrong results, data loss and regressions in supported behavior. Read-only; return one final result."
     dev-spec-lite-reviewer-reliability:
       title: Reliability
       command: dev-spec-lite-reviewer-reliability
       delegate: false
-      instructions: "Read $AFM_PIPELINE_DIR/contracts/review.md. Perspective: concurrency, atomic state transitions, retries, timeouts, cancellation, shutdown and resource cleanup. Read-only; return one final result."
+      instructions: "Read the review contract named in your request. Perspective: concurrency, atomic state transitions, retries, timeouts, cancellation, shutdown and resource cleanup. Read-only; return one final result."
     dev-spec-lite-reviewer-tests:
       title: Tests
       command: dev-spec-lite-reviewer-tests
       delegate: false
-      instructions: "Read $AFM_PIPELINE_DIR/contracts/review.md. Perspective: tests - only a delta behavior with no test, or a test that cannot fail. No tests about tests or mocks. Read-only; return one final result."
+      instructions: "Read the review contract named in your request. Perspective: tests - only a delta behavior with no test, or a test that cannot fail. No tests about tests or mocks. Read-only; return one final result."
     dev-spec-lite-reviewer-simplicity:
       title: Simplicity
       command: dev-spec-lite-reviewer-simplicity
       delegate: false
-      instructions: "Read $AFM_PIPELINE_DIR/contracts/review.md. Perspective: simplicity - only large needless layers, abstractions or dead code added by this change. Read-only; return one final result."
+      instructions: "Read the review contract named in your request. Perspective: simplicity - only large needless layers, abstractions or dead code added by this change. Read-only; return one final result."
+    dev-spec-lite-reviewer-security:
+      title: Security
+      command: dev-spec-lite-reviewer-security
+      delegate: false
+      instructions: "Read the review contract named in your request. Perspective: security - access rights, secrets in output or storage, input from outside that reaches a command, a query or a path unchecked. Read-only; return one final result."
     dev-spec-lite-reviewer-spec:
       title: Spec conformance
       command: dev-spec-lite-reviewer-spec
       delegate: false
-      instructions: "Read $AFM_PIPELINE_DIR/contracts/review.md and $AFM_PIPELINE_DIR/skills/writing-specs/SKILL.md. Perspective: conformance to the approved delta in refine/delta.md and to retained spec requirements; flag missing or contradicting behavior and work outside the delta, and spec changes that narrow an ID other specs refer to or drop a fact. Read-only; return one final result."
+      instructions: "Read the review contract named in your request. Perspective: conformance to the approved delta in refine/delta.md and to retained spec requirements; flag missing or contradicting behavior and work outside the delta, and spec changes that narrow an ID other specs refer to or drop a fact. Read-only; return one final result."
     dev-spec-lite-verifier:
       title: Final verify
       command: dev-spec-lite-verifier

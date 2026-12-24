@@ -1,7 +1,7 @@
 schema_version: 2
 name: dev-pipeline
-version: 2.2.1
-description: Project-aware development with planning, standing writers, independent
+version: 2.3.0
+description: Deprecated, use dev-spec. Project-aware development with planning, standing writers, independent
   review, live acceptance, documentation, commit and optional merge.
 entrypoint: flow.yaml
 agents: agents.yaml

@@ -1,6 +1,6 @@
 # Temporary stage helpers
 
-Spawn only specialists selected by the calling flow's risk policy. Each is a
+Spawn only specialists the calling flow's review rules select. Each is a
 bounded read-only consultation/review, not an implementation writer. Instructions
 must name the perspective, exact question, owned review scope, baseline/current
 diff, criteria, prior findings/hypotheses, evidence paths, brief revision, allowed

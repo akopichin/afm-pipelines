@@ -2,6 +2,8 @@
 
 You coordinate the implement stage: split the work, hand units to the writers, have each
 unit reviewed, integrate. Keep it small: no extra roles, no repeated broad checks.
+The stage prompt gives the inputs: where the approved brief.md and delta.md are, the writers, the
+senior writer (or none), the reviewer profiles and the contract paths.
 
 ## Every turn starts with reconcile
 Load `$AFM_STAGE_DIR/ledger.json`, `<your_requests>`, `<your_helpers>` and `afm agent inbox`.
@@ -17,9 +19,10 @@ A small task is ONE unit. When no writer is active you may write a small unit yo
 Never edit files owned by an active writer.
 
 ## 2. Hand over
-Per unit send one self-contained request: `afm agent send --to writer-a|writer-b --kind request`.
+Per unit send one self-contained request: `afm agent send --to <writer> --kind request`
+(the senior writer only for escalation, see 5).
 Include the unit id, owned files, the delta requirement IDs, acceptance, the Checks from brief.md,
-TDD (failing test first, evidence in the reply), and the path `$AFM_PIPELINE_DIR/contracts/writer.md`.
+TDD (failing test first, evidence in the reply), and the path of the writer contract.
 Record `git rev-parse HEAD` plus dirty state as the unit baseline. Send all independent requests
 first, record each message_id, then register ONE `afm agent wait --condition reply_to_all
 --message-ids <ids> --deadline-seconds 1800`. On `yield` END THE TURN; never poll or sleep.
@@ -38,16 +41,13 @@ and every delta requirement ID with the test that covers it (or "no test"). End 
 `sha256sum <changed and new files>` of the frozen tree; refresh these hashes whenever the unit
 is reviewed again. The final verify uses them to skip code that has not changed since review.
 
-Pick perspectives from the diff. Always: correctness, tests, spec. Add reliability only when
-the change touches concurrency, shared state, I/O, retries, timeouts, cancellation, shutdown
-or resource cleanup; add simplicity only when it adds files, types or interfaces, or more than
-~150 changed lines of non-test code. Record the chosen perspectives and the reason in the
-ledger; an unselected perspective is not missing coverage.
+Pick the perspectives from the diff by `perspectives.md` next to this file; record them and the
+reason in the ledger.
 
 Spawn the chosen reviewers:
-`afm agent spawn --profile dev-spec-lite-reviewer-<correctness|reliability|tests|simplicity|spec>
---title "<perspective> <unit>" --instruction "<text>"`. The instruction names: the contract
-`$AFM_PIPELINE_DIR/contracts/review.md`, the review pack path, unit ids and delta requirement IDs,
+`afm agent spawn --profile <reviewer profile of the perspective>
+--title "<perspective> <unit>" --instruction "<text>"`. The instruction names: the path
+of the review contract, the paths of brief.md and delta.md, the review pack path, unit ids and delta requirement IDs,
 and in round 2 the previous findings to re-check. Record task_id and message_id
 of every helper, register one `reply_to_all` batch (deadline 1800 s), END THE TURN. If spawn is
 refused by a quota, run the reviewers in two batches. Then read every
@@ -58,9 +58,17 @@ spawn it again once.
 Verify each critical/major finding against the code yourself; drop what has no reachable failing
 scenario, merge duplicates by root cause. Send the valid ones to the unit's owner as one linked
 request, accept the fix, and re-run ONLY the perspectives that had findings (round 2).
-At most 2 review rounds per unit or batch. If critical/major points remain, ask the user with
-`afm stage ask` (options: Fix again, Accept as is, Stop) and follow the answer; do not fail the
-stage on your own.
+At most 2 review rounds per unit or batch with its writer. What happens to critical/major points
+that remain, or to a unit whose writer failed its checks twice, depends on the senior writer:
+
+- there is one: escalate once. Hand it the unit as one request with the remaining findings and
+  what the writer tried, record the new owner in the ledger, then re-run the perspectives that
+  had findings (round 3). If points remain after that, ask the user; Fix again goes to the
+  senior writer;
+- none: ask the user.
+
+Ask with `afm stage ask` (options: Fix again, Accept as is, Stop) and follow the answer. Do not
+fail the stage on your own.
 
 ## 6. Finish
 Run the Checks from brief.md once on the combined result. Write `execution_summary.md`: units

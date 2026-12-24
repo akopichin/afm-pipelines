@@ -1,3 +1,9 @@
+## 2026-12-24
+
+### Improvement:
+
+- Use Claude Opus 5.6 for the Opus roles. Requires AFM 3.5.0 or later: older AFM images may not know the model.
+
 ## 2026-11-15
 
 ### Improvement:

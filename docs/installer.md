@@ -1,11 +1,11 @@
 # Run packages and migrate from v1
 
-Requires AFM 3.1.4+. The catalog v2 uses AFM manifest schema 2; v1 installer
+Requires AFM 3.5.0+. The catalog v2 uses AFM manifest schema 2; v1 installer
 manifests cannot be loaded by `afm run --pipeline`.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/refactor@v2.0.1
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/refactor@v2.0.1 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/refactor@v2.11.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/refactor@v2.11.0 \
   --worktree architecture --idle-timeout 24h
 ```
 

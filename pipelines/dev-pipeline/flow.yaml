@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/akopichin/afm/main/schema/flow.schema.json
-# Run with AFM 3.1.4+: afm run --pipeline <package-source>.
+# Run with AFM 3.5.0+: afm run --pipeline <package-source>.
 # Python 3, Node.js 18+ and the named commands/profiles are required.
 # The helper's --help and source describe the project contract and helper commands.
 name: dev-pipeline

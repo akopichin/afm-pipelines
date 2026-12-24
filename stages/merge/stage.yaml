@@ -1,0 +1,19 @@
+schema_version: 2
+kind: stage
+name: merge
+version: 1.0.0
+description: Asks the user and merges the run's branch into the base branch of the local checkout. Never pushes. Needs git.
+params:
+  base_branch: {default: "the Base branch from brief.md of the sibling stage directory refine/ (next to $AFM_STAGE_DIR)"}
+stage:
+  name: "Merge locally"
+  agents: [implementation]
+  interactive: true
+  browser: false
+  prompt: |
+    Base branch: ${params.base_branch}.
+    Ask the user with afm stage ask whether to merge this branch into the base branch
+    (options: Merge, Leave as is). On Merge, run the merge in the main checkout of the
+    repository (find it with `git worktree list`), fast-forward only when possible,
+    otherwise a regular merge commit; stop and report on conflicts.
+    Never push and never delete the branch or the worktree.

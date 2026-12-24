@@ -1,4 +1,4 @@
-import {test} from 'node:test';
+import {test,after} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -9,11 +9,23 @@ import YAML from 'yaml';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read=file=>YAML.parse(fs.readFileSync(file,'utf8'));
 const afm=process.env.AFM_BIN||'afm';
+// Pipelines take stage packs from GitHub by tag. Here that address leads to this checkout's stages/, so the
+// tests need no network and check the packs together with the pipelines. AFM drops GIT_* variables: use HOME.
+const home=fs.mkdtempSync(path.join(os.tmpdir(),'pipelines-home-'));
+const stagesTag='stages-v1.0.0',stagesURL='https://github.com/akopichin/afm-pipelines.git';
+const commitAll=repo=>{for(const args of [['init','-q'],['add','.'],['-c','user.name=Test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','-qm','Fixture']])execFileSync('git',['-C',repo,...args]);};
+{
+  const repo=path.join(home,'stages-repo');fs.cpSync(path.join(root,'stages'),path.join(repo,'stages'),{recursive:true});
+  commitAll(repo);execFileSync('git',['-C',repo,'tag',stagesTag]);
+  fs.writeFileSync(path.join(home,'.gitconfig'),`[url "file://${repo}"]\n\tinsteadOf = ${stagesURL}\n`);
+}
+after(()=>{execFileSync('chmod',['-R','u+w',home]);fs.rmSync(home,{recursive:true,force:true});});
+const env={...process.env,HOME:home};
 function temporary(t) {const p=fs.mkdtempSync(path.join(os.tmpdir(),'pipeline v2 '));t.after(()=>fs.rmSync(p,{recursive:true,force:true}));return p;}
 function inspect(project,source,options) {
   const args=['--dir',project,'pipelines','inspect',source,'--json'];
   if(options)args.push('--pipeline-options',options);
-  const result=spawnSync(afm,args,{encoding:'utf8',timeout:60000});
+  const result=spawnSync(afm,args,{encoding:'utf8',timeout:60000,env});
   assert.equal(result.status,0,result.error?.message||result.stderr||result.stdout);
   return JSON.parse(result.stdout);
 }
@@ -123,3 +135,33 @@ for (const name of ['dev-pipeline', 'dev-spec']) {
     assert(!fs.existsSync(path.join(project,'pipelines')));
   });
 }
+for (const [name, packs] of [['dev-spec-lite', ['refine', 'implement', 'docs', 'merge']], ['dev-spec', ['implement']]]) {
+  test(`${name} runs on the shared stage packs`,t=>{
+    const project=temporary(t),source=path.join(root,'pipelines',name);
+    const flow=read(path.join(source,'flow.yaml')),used=flow.stages.filter(s=>s.use);
+    assert.deepEqual(used.map(s=>s.id),packs);
+    for(const stage of used)assert.deepEqual(stage.use,{git:stagesURL,ref:stagesTag,path:`stages/${stage.id}`});
+    // validate reads one flow file, not the package: hand it the package's recipes as the project's own.
+    fs.mkdirSync(path.join(project,'.afm'));fs.copyFileSync(path.join(source,'agents.yaml'),path.join(project,'.afm/config.yaml'));
+    const result=spawnSync(afm,['--dir',project,'validate','--show-resolved',path.join(source,'flow.yaml')],{encoding:'utf8',timeout:60000,env});
+    assert.equal(result.status,0,result.error?.message||result.stderr||result.stdout);
+    const resolved=YAML.parse(result.stdout),profiles=read(path.join(source,'agents.yaml')).collaboration.profiles;
+    assert.equal(resolved.stages.length,flow.stages.length);
+    // Every file a pack prompt names exists in its snapshot.
+    const files=[...result.stdout.matchAll(/\/[^\s"`]*\/snapshots\/[0-9a-f]{64}\/contracts\/[\w-]+\.md/g)].map(m=>m[0]);
+    assert(files.length>=packs.length-1);for(const file of files)assert(fs.existsSync(file),file);
+    if(name!=='dev-spec-lite')return;
+    const rules=fs.readFileSync(path.join(root,'stages/implement/contracts/perspectives.md'),'utf8');
+    const perspectives=[...rules.split('\nThe stage prompt')[0].matchAll(/`([a-z]+)`/g)].map(m=>m[1]);
+    assert.deepEqual(perspectives,['correctness','tests','spec','reliability','simplicity','security']);
+    for(const id of perspectives)assert(profiles[`dev-spec-lite-reviewer-${id}`],id);
+  });
+}
+test('files shared by two stage packs are identical',()=>{
+  execFileSync('bash',[path.join(root,'stages/sync-copies.sh'),'--check'],{encoding:'utf8'});
+});
+test('stage packs equal their published tag',t=>{
+  const git=(...args)=>spawnSync('git',['-C',root,...args],{encoding:'utf8'});
+  if(git('rev-parse','-q','--verify',`refs/tags/${stagesTag}`).status!==0)return t.skip(`${stagesTag} is not here yet`);
+  assert.equal(git('diff','--stat',stagesTag,'--','stages/*/').stdout,'','stages/ changed: publish a new stages-v* tag and update ref in the flows');
+});

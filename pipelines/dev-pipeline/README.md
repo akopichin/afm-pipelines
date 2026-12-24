@@ -1,18 +1,21 @@
 # dev-pipeline v2
 
-[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-pipeline%40v2.6.0)
+> **Deprecated.** New work belongs in [dev-spec](../dev-spec/README.md): the same process with an approved spec
+> delta. This package stays available for existing runs and gets no new features.
+
+[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-pipeline%40v2.11.0)
 
 macOS command when viewing on GitHub.
 
 ```sh
-open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-pipeline%40v2.6.0'
+open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-pipeline%40v2.11.0'
 ```
 
-Requires AFM 3.1.4+. This is a manifest-v2 package; no installation is needed.
+Requires AFM 3.5.0+. This is a manifest-v2 package; no installation is needed.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-pipeline@v2.2.1
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-pipeline@v2.2.1 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-pipeline@v2.11.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-pipeline@v2.11.0 \
   --worktree my-dev-pipeline --idle-timeout 24h
 ```
 

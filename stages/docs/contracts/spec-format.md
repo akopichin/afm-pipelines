@@ -2,7 +2,8 @@
 
 Specs live in `specs/<domain>/spec.md`, one responsibility per file, indexed in
 `specs/README.md`. How to write a requirement, Evidence, Terms, Gaps and how to change a spec
-without losing facts is the writing-specs skill: `$AFM_PIPELINE_DIR/skills/writing-specs/SKILL.md`.
+without losing facts is the writing-specs skill: `../skills/writing-specs/SKILL.md`
+from the folder of this file.
 The project's `specs/README.md` comes first; the skill fills in what it leaves open.
 
 - IDs are stable and never renumbered: `<PFX>-Rnn` requirement, `<PFX>-Snn` scenario
@@ -14,8 +15,8 @@ The project's `specs/README.md` comes first; the skill fills in what it leaves o
 - Size limits are the project's; without them 350 lines and 12 000 characters. On overflow split
   into subdomains that share the prefix; never drop requirements to fit. Update `specs/README.md`.
 - Check the specs after every change:
-  `python3 "$AFM_PIPELINE_DIR/skills/writing-specs/check_spec.py" specs --repo . --old-git <base>`
-  where `<base>` is `git merge-base HEAD <Base branch from brief.md>`: no lost IDs, no broken
+  `python3 <skill folder>/check_spec.py specs --repo . --old-git <base>` from the project root,
+  where `<skill folder>` is the absolute path of that skill's folder and `<base>` is `git merge-base HEAD <Base branch from brief.md>`: no lost IDs, no broken
   Evidence, no IDs mentioned but defined nowhere.
 
 ## delta.md

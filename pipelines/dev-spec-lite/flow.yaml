@@ -1,9 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/akopichin/afm/main/schema/flow.schema.json
-# Run with AFM 3.1.4+: afm run --pipeline <package-source> --worktree <name>
+# Run with AFM 3.5.0+: afm run --pipeline <package-source> --worktree <name>
 name: dev-spec-lite
-description: "Refine with the user, implement with TDD, review with up to five focused reviewers, sync specs, commit"
+description: "Refine with the user, implement with TDD, review with up to six focused reviewers, sync specs, commit"
 worktrees: true
-skills_dir: ./skills
 collaboration:
   mode: assistants
 prompt: |
@@ -12,94 +11,56 @@ prompt: |
   commit conventions. Artifacts go under the absolute $AFM_STAGE_DIR, never into
   product sources. The approved brief and delta are refine/brief.md and
   refine/delta.md next to the other stage directories (parent of $AFM_STAGE_DIR).
-  Contracts are in $AFM_PIPELINE_DIR/contracts: refine.md, coordinate.md, writer.md,
-  review.md, spec-format.md. Keep it simple: no work beyond the approved delta.
+  Keep it simple: no work beyond the approved delta.
 
 team:
   - id: writer-a
     profile: dev-spec-lite-writer
     title: Writer A
     instruction: |
-      Implement the units the coordinator sends you, following $AFM_PIPELINE_DIR/contracts/writer.md.
+      Implement the units the coordinator sends you, following the writer contract they name.
       Edit only the files granted in the request; ask before touching others.
   - id: writer-b
     profile: dev-spec-lite-writer
     title: Writer B
     instruction: |
-      Implement the units the coordinator sends you, following $AFM_PIPELINE_DIR/contracts/writer.md.
+      Implement the units the coordinator sends you, following the writer contract they name.
       Edit only the files granted in the request; ask before touching others.
 
+# The stages are shared packs, see stages/README.md of this repository. Models, roles and the team stay here.
 stages:
-  - id: refine
-    name: "Refine the task"
+  - use:
+      git: https://github.com/akopichin/afm-pipelines.git
+      ref: stages-v1.0.0
+      path: stages/refine
+    id: refine
     command: dev-spec-lite-refiner
-    agents: [implementation]
-    interactive: true
-    browser: false
-    skills: [writing-specs]
-    artifacts:
-      - {name: brief, path: ./brief.md}
-      - {name: delta, path: ./delta.md}
-    prompt: |
-      Read and follow $AFM_PIPELINE_DIR/contracts/refine.md and
-      $AFM_PIPELINE_DIR/contracts/spec-format.md. Do not edit project files.
 
-  - id: implement
-    name: "Implement and review"
+  - use:
+      git: https://github.com/akopichin/afm-pipelines.git
+      ref: stages-v1.0.0
+      path: stages/implement
+    id: implement
     depends_on: [refine]
     command: dev-spec-lite-coordinator
-    agents: [auto]
     browser: false
-    artifacts:
-      - {name: summary, path: ./execution_summary.md}
-      - {name: ledger, path: ./ledger.json, inline: false}
-    prompt: |
-      You coordinate this stage. Read and follow $AFM_PIPELINE_DIR/contracts/coordinate.md
-      (units, writers, per-unit review with spawned reviewers, ledger) with the approved
-      brief and delta.
-    verify:
-      steps:
-        - name: "Final review"
-          command: dev-spec-lite-verifier
-          timeout: 20m
-          prompt: |
-            Read $AFM_PIPELINE_DIR/contracts/review.md and follow its Final verify section
-            against the approved brief and delta. Run only the non-mutating commands
-            from the brief's Checks (tests); skip anything that rewrites files.
-            Block only critical/major problems with a concrete failing scenario.
-      max_failures: 3
-      review_patience: 2
+    with:
+      writers: writer-a, writer-b
+      reviewer_profile_prefix: dev-spec-lite-reviewer-
+      verifier: dev-spec-lite-verifier
 
-  - id: docs
-    name: "Sync specs and commit"
+  - use:
+      git: https://github.com/akopichin/afm-pipelines.git
+      ref: stages-v1.0.0
+      path: stages/docs
+    id: docs
     depends_on: [implement]
     command: dev-spec-lite-docs
-    agents: [auto]
-    browser: false
-    skills: [writing-specs]
-    artifacts:
-      - {name: summary, path: ./execution_summary.md}
-    prompt: |
-      Apply refine/delta.md to the project specs by requirement ID, following
-      $AFM_PIPELINE_DIR/contracts/spec-format.md and the writing-specs skill: rewrite only the
-      changed requirements, check each new statement against the code, keep each spec within the
-      project's size limits (split into subdomains if needed) and update specs/README.md. Run the
-      check_spec.py command from spec-format.md and fix what it reports before committing. Update other docs/CHANGELOG only where the project
-      rules require it. Run the brief's Checks, then commit code and specs together
-      using the project's commit conventions (language, no co-author trailers).
-      If delta.md says "No behavior change", skip specs and only commit.
-      Do not push.
 
-  - id: merge
-    name: "Merge locally"
+  - use:
+      git: https://github.com/akopichin/afm-pipelines.git
+      ref: stages-v1.0.0
+      path: stages/merge
+    id: merge
     depends_on: [docs]
     command: dev-spec-lite-docs
-    agents: [implementation]
-    interactive: true
-    browser: false
-    prompt: |
-      Ask the user with afm stage ask whether to merge this branch into the Base branch
-      from refine/brief.md (options: Merge, Leave as is). On Merge, run the merge in the
-      main checkout of the repository (find it with `git worktree list`), fast-forward
-      only when possible, otherwise a regular merge commit; stop and report on conflicts.
-      Never push and never delete the branch or the worktree.

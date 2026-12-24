@@ -1,18 +1,18 @@
 # dev-spec v2
 
-[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.7.0)
+[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.11.0)
 
 macOS command when viewing on GitHub.
 
 ```sh
-open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.7.0'
+open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.11.0'
 ```
 
-Requires AFM 3.1.4+. This is a manifest-v2 package; no installation is needed.
+Requires AFM 3.5.0+. This is a manifest-v2 package; no installation is needed.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.7.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.7.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.11.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.11.0 \
   --worktree my-dev-spec --idle-timeout 24h
 ```
 
@@ -48,7 +48,9 @@ plan                         ОпуПлан (Opus)
   v
 implement                    ЛинусКор (Sonnet)
   |  Assigns work to ЛинусБи and/or ЛинусФи (Sonnet).
-  |  Preflight -> section reviewers where risk warrants -> final Sol verify.
+  |  Preflight -> reviewers of each section chosen by its finished diff -> final Sol verify.
+  |  Always correctness, tests and spec; reliability, design and security when the diff
+  |  calls for them. The plan's risk sets the minimum.
   |  Preflight failures in the code go back to the writer before review.
   v
 live-run                     ЛинусКор (Sonnet)
@@ -91,6 +93,9 @@ Two rejected candidate rounds or two failed repairs for one task
 The [escalation skill](skills/afm-dev-escalation/SKILL.md) is the single
 definition of escalation evidence, ownership and retry limits; stage prompts,
 agents and verify checklists refer to it.
+
+The rules for choosing reviewers come from the shared [implement stage pack](../../stages/README.md),
+the same ones dev-spec-lite uses. Everything else in the stage belongs to this package.
 
 ## Specification workflow
 
