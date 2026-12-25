@@ -2,6 +2,8 @@
 
 Goal: understand the task and remove every unclear point BEFORE any code is written.
 
+0. If your prompt does not say what to build, ask the user for the task at once. Do not look for it in
+   the project, the run folder or git history.
 1. Read AGENTS.md/CLAUDE.md, the specs index (`specs/README.md`) and the specs of the
    domains the task touches, then the code they point to. Prefer reading to asking:
    never ask what the code or specs already answer.
