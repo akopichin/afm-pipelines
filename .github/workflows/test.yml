@@ -23,11 +23,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install AFM 3.5.0
+      - name: Install AFM 4.0.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v3.5.0 --repo akopichin/afm --pattern afm_linux_amd64.tar.gz --dir "$RUNNER_TEMP/afm"
+          gh release download v4.0.0 --repo akopichin/afm --pattern afm_linux_amd64.tar.gz --dir "$RUNNER_TEMP/afm"
           tar -xzf "$RUNNER_TEMP/afm/afm_linux_amd64.tar.gz" -C "$RUNNER_TEMP/afm" afm
           echo "$RUNNER_TEMP/afm" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/afm/afm" --version
