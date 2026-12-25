@@ -1,0 +1,31 @@
+schema_version: 2
+kind: stage
+name: integrate
+version: 1.0.0
+description: Checks the parts of an approved delta together after their stages are done - the calls and data between parts, uncovered requirements, the project's checks - and fixes what is broken. Needs git.
+resources:
+- contracts
+params:
+  brief_stage: {default: refine}
+  verifier: {default: claude}
+  max_failures: {type: int, default: 3}
+stage:
+  name: "Check the parts together"
+  agents: [auto]
+  artifacts:
+    - {name: summary, path: ./execution_summary.md}
+  prompt: |
+    Read and follow ${pack.dir}/contracts/integrate.md. The approved brief.md and delta.md are in
+    the sibling stage directory ${params.brief_stage}/ (next to $AFM_STAGE_DIR).
+  verify:
+    steps:
+      - name: "Review of the seams"
+        command: ${params.verifier}
+        timeout: 20m
+        prompt: |
+          Read ${pack.dir}/contracts/integrate.md and follow its Verify section. The approved
+          brief.md and delta.md are in the sibling stage directory ${params.brief_stage}/ (next to
+          $AFM_STAGE_DIR). Run only the non-mutating commands from the brief's Checks (tests);
+          skip anything that rewrites files.
+    max_failures: ${params.max_failures}
+    review_patience: 2

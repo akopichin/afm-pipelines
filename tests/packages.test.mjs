@@ -12,7 +12,7 @@ const afm=process.env.AFM_BIN||'afm';
 // Pipelines take stage packs from GitHub by tag. Here that address leads to this checkout's stages/, so the
 // tests need no network and check the packs together with the pipelines. AFM drops GIT_* variables: use HOME.
 const home=fs.mkdtempSync(path.join(os.tmpdir(),'pipelines-home-'));
-const stagesTag='stages-v1.0.0',stagesURL='https://github.com/akopichin/afm-pipelines.git';
+const stagesTag='stages-v1.1.0',stagesURL='https://github.com/akopichin/afm-pipelines.git';
 const commitAll=repo=>{for(const args of [['init','-q'],['add','.'],['-c','user.name=Test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','-qm','Fixture']])execFileSync('git',['-C',repo,...args]);};
 {
   const repo=path.join(home,'stages-repo');fs.cpSync(path.join(root,'stages'),path.join(repo,'stages'),{recursive:true});
@@ -135,12 +135,14 @@ for (const name of ['dev-pipeline', 'dev-spec']) {
     assert(!fs.existsSync(path.join(project,'pipelines')));
   });
 }
-for (const [name, packs] of [['dev-spec-lite', ['refine', 'implement', 'docs', 'merge']], ['dev-spec', ['implement']]]) {
+for (const [name, packs, templates] of [['dev-spec-lite', ['refine', 'docs', 'merge'], ['implement', 'integrate']], ['dev-spec', ['implement'], []]]) {
   test(`${name} runs on the shared stage packs`,t=>{
     const project=temporary(t),source=path.join(root,'pipelines',name);
     const flow=read(path.join(source,'flow.yaml')),used=flow.stages.filter(s=>s.use);
     assert.deepEqual(used.map(s=>s.id),packs);
     for(const stage of used)assert.deepEqual(stage.use,{git:stagesURL,ref:stagesTag,path:`stages/${stage.id}`});
+    assert.deepEqual(Object.keys(flow.templates||{}),templates);
+    for(const id of templates)assert.deepEqual(flow.templates[id].use,{git:stagesURL,ref:stagesTag,path:`stages/${id}`});
     // validate reads one flow file, not the package: hand it the package's recipes as the project's own.
     fs.mkdirSync(path.join(project,'.afm'));fs.copyFileSync(path.join(source,'agents.yaml'),path.join(project,'.afm/config.yaml'));
     const result=spawnSync(afm,['--dir',project,'validate','--show-resolved',path.join(source,'flow.yaml')],{encoding:'utf8',timeout:60000,env});
@@ -149,7 +151,7 @@ for (const [name, packs] of [['dev-spec-lite', ['refine', 'implement', 'docs', '
     assert.equal(resolved.stages.length,flow.stages.length);
     // Every file a pack prompt names exists in its snapshot.
     const files=[...result.stdout.matchAll(/\/[^\s"`]*\/snapshots\/[0-9a-f]{64}\/contracts\/[\w-]+\.md/g)].map(m=>m[0]);
-    assert(files.length>=packs.length-1);for(const file of files)assert(fs.existsSync(file),file);
+    assert(files.length>=packs.length+templates.length-1);for(const file of files)assert(fs.existsSync(file),file);
     if(name!=='dev-spec-lite')return;
     const rules=fs.readFileSync(path.join(root,'stages/implement/contracts/perspectives.md'),'utf8');
     const perspectives=[...rules.split('\nThe stage prompt')[0].matchAll(/`([a-z]+)`/g)].map(m=>m[1]);
@@ -157,6 +159,20 @@ for (const [name, packs] of [['dev-spec-lite', ['refine', 'implement', 'docs', '
     for(const id of perspectives)assert(profiles[`dev-spec-lite-reviewer-${id}`],id);
   });
 }
+test('dev-spec-lite adds the approved parts before docs, whatever their order',t=>{
+  const project=temporary(t),source=path.join(root,'pipelines/dev-spec-lite'),flow=read(path.join(source,'flow.yaml'));
+  const point=flow.stages.find(s=>s.stages_from);
+  assert.deepEqual(point.depends_on,['refine']);assert.deepEqual(flow.stages.find(s=>s.id==='docs').depends_on,[point.id]);
+  fs.mkdirSync(path.join(project,'.afm'));fs.copyFileSync(path.join(source,'agents.yaml'),path.join(project,'.afm/config.yaml'));
+  const part=(id,...after)=>({id,template:'implement',name:id,task:`Part ${id}`,depends_on:after});
+  const join=(...after)=>({id:'integrate',template:'integrate',task:'Check the parts together',depends_on:after});
+  const plans={one:[part('a')],ordered:[part('a'),part('b','a'),join('a','b')],parallel:[part('a'),part('b'),join('a','b')]};
+  for(const [name,stages] of Object.entries(plans)) {
+    const file=path.join(project,`${name}.json`);fs.writeFileSync(file,JSON.stringify({version:1,stages}));
+    const result=spawnSync(afm,['--dir',project,'validate','--stage-plan',file,path.join(source,'flow.yaml')],{encoding:'utf8',timeout:60000,env});
+    assert.equal(result.status,0,`${name}: ${result.stderr||result.stdout}`);
+  }
+});
 test('files shared by two stage packs are identical',()=>{
   execFileSync('bash',[path.join(root,'stages/sync-copies.sh'),'--check'],{encoding:'utf8'});
 });

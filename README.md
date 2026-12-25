@@ -1,6 +1,6 @@
 # AFM Pipelines v2
 
-Reusable workflow packages for AFM 3.5.0 or later. Run packages directly from
+Reusable workflow packages for AFM 3.5.0 or later (dev-spec-lite needs 4.0.0). Run packages directly from
 Git or a local checkout; no catalog installer, npm install or project copies
 are needed. AFM resolves the Git revision, caches an immutable snapshot and
 assembles recipes/profiles in memory without editing your configuration.
@@ -16,8 +16,8 @@ assembles recipes/profiles in memory without editing your configuration.
 | [dev-pipeline](pipelines/dev-pipeline/README.md) | Deprecated, use [dev-spec](pipelines/dev-spec/README.md). Plan, implement, review, exercise, document and commit a project change. |
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.11.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.11.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0 \
   --worktree my-change --pipeline-options ./pipeline-options.yaml
 ```
 
@@ -42,7 +42,7 @@ No provider calls are made by `inspect`.
 
 ## Development
 
-Node.js 22+, Python 3.9+, AFM 3.5.0+ and Chrome for browser checks:
+Node.js 22+, Python 3.9+, AFM 4.0.0+ and Chrome for browser checks:
 
 ```sh
 npm ci

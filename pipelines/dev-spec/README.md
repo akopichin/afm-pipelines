@@ -1,18 +1,18 @@
 # dev-spec v2
 
-[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.11.0)
+[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.12.0)
 
 macOS command when viewing on GitHub.
 
 ```sh
-open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.11.0'
+open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.12.0'
 ```
 
 Requires AFM 3.5.0+. This is a manifest-v2 package; no installation is needed.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.11.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.11.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0 \
   --worktree my-dev-spec --idle-timeout 24h
 ```
 

@@ -4,8 +4,8 @@ Requires AFM 3.5.0+. The catalog v2 uses AFM manifest schema 2; v1 installer
 manifests cannot be loaded by `afm run --pipeline`.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/refactor@v2.11.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/refactor@v2.11.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/refactor@v2.12.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/refactor@v2.12.0 \
   --worktree architecture --idle-timeout 24h
 ```
 

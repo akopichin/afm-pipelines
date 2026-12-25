@@ -3,11 +3,11 @@
 Lightweight spec-driven development for small and medium projects: one interactive
 refinement, a coordinator with writers, up to six focused reviewers, a final verify and a spec sync.
 No frozen helpers, receipts, fingerprints or C4 gates - the project's own test and
-lint commands are the checks. Requires AFM 3.5.0+.
+lint commands are the checks. Requires AFM 4.0.0+.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.11.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.11.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.12.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.12.0 \
   --worktree my-change --idle-timeout 24h
 ```
 
@@ -21,7 +21,8 @@ a neighbour's fact linked by its ID.
 
 ```text
 refine      Opus 5.6 medium   Interactive: reads code and specs, asks one question at a time
-  |                           (with a recommended answer), writes brief.md + delta.md, the user approves.
+  |                           (with a recommended answer), writes brief.md + delta.md, proposes how to split the work into
+  |                           stages; the user approves or changes both.
   v
 implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands independent ones (disjoint
   |                           files) to two writers (team, TDD for delta behavior only, comments <= 2 lines),
@@ -33,9 +34,13 @@ implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands in
   |                           the diff touches concurrency/I-O/shutdown, adds files, types or ~150+ lines,
   |                           or touches access rights, secrets, outside input or commands.
   |                           Max 2 rounds per unit, then it asks you instead of failing.
+  |                           One such stage per approved part, in the approved order.
   |  Final verify: Sol 6.2 medium; reads the review packs and checks only code changed after review
   |  (file hashes), the seams between units and uncovered requirements; up to 3 corrections,
   |  stalemate patience 2.
+  v
+integrate   Sonnet 5.5 medium Only with two or more parts: checks calls and data between them, uncovered
+  |                           requirements and the project's checks, fixes what is broken; Sol 6.2 verifies.
   v
 docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, checks the specs (no lost IDs, live
   |                           Evidence and links), runs checks, commits.
@@ -43,8 +48,27 @@ docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, checks the spec
 merge       Interactive: asks, then merges locally into the base branch. Never pushes.
 ```
 
-The four stages are shared [stage packs](../../stages/README.md); this package adds the order, the models, the roles
+The stages are shared [stage packs](../../stages/README.md); this package adds the order, the models, the roles
 and the team. AFM fetches the packs from GitHub by tag when a run starts.
+
+## The split
+
+Refinement ends with one question that shows the brief, the delta and the proposed split:
+
+```text
+Split: 2 parts, in order. Why: the API needs the new storage format.
+1. Storage - notes keep tags; NOTE-R04, NOTE-R05; files: notes/store.py
+2. API and CLI - create and filter by tag; NOTE-R06; files: notes/api.py, notes/cli.py; after 1,
+   because it calls the new storage methods
+```
+
+Approve it, pick "One piece", "In order" or "Side by side", or describe another split in your own words. The agent
+shows the new split and asks again; nothing is added to the run before you approve.
+
+- A small task is proposed as one piece and runs as one `implement` stage.
+- Parts share one working directory, so side by side fits only parts that change different files. The agent
+  names the shared files if you ask for it anyway. The two writers are shared by all parts too.
+- After approval the split of this run is fixed; you can still add a stage by hand.
 
 ## Roles
 

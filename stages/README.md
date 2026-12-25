@@ -2,12 +2,14 @@
 
 [Stage packs](https://github.com/akopichin/afm/blob/main/docs/stage-packs.md): one stage each, with its prompt,
 contracts, skills and verify steps. A flow plugs a pack in with `use` and keeps for itself the order of stages,
-the models, the roles and the team. Requires AFM 3.5.0+.
+the models, the roles and the team. Requires AFM 3.5.0+; adding `implement` stages by an approved split
+requires AFM 4.0.0+.
 
 | Pack | What the stage does | Used by |
 | --- | --- | --- |
-| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval | dev-spec-lite |
+| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. In a flow with planned stages also agrees on the split of the work | dev-spec-lite |
 | `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a final read-only verify | dev-spec-lite; dev-spec takes the choice of reviewers |
+| `integrate` | Checks two or more finished parts together: calls and data between them, uncovered requirements, the project's checks; fixes what is broken | dev-spec-lite |
 | `docs` | Applies the delta to `specs/` by requirement ID, checks the specs, commits code and specs together | dev-spec-lite |
 | `merge` | Asks the user, then merges into the local base branch; never pushes | dev-spec-lite |
 
@@ -17,14 +19,14 @@ the models, the roles and the team. Requires AFM 3.5.0+.
 stages:
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.0.0
+      ref: stages-v1.1.0
       path: stages/refine
     id: refine
     command: my-refiner
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.0.0
+      ref: stages-v1.1.0
       path: stages/implement
     id: implement
     depends_on: [refine]
@@ -46,18 +48,35 @@ in the directory of an earlier stage, `refine` unless you name another one.
 
 | Pack | Parameter | Default | Meaning |
 | --- | --- | --- | --- |
-| `implement`, `docs` | `brief_stage` | `refine` | Id of the stage that wrote `brief.md` and `delta.md` |
+| `implement`, `integrate`, `docs` | `brief_stage` | `refine` | Id of the stage that wrote `brief.md` and `delta.md` |
 | `implement` | `writers` | `writer-a, writer-b` | Team ids of the writers, as text |
 | `implement` | `senior_writer` | `none` | Team id of a stronger writer. A unit goes to it once after two rejected review rounds. With `none` the user decides at that point |
 | `implement` | `reviewer_profile_prefix` | `implement-reviewer-` | Beginning of the reviewers' profile names, see below |
-| `implement` | `verifier` | `claude` | Command of the final verify agent |
-| `implement` | `max_failures` | `3` | Corrections allowed by the final verify |
+| `implement`, `integrate` | `verifier` | `claude` | Command of the final verify agent |
+| `implement`, `integrate` | `max_failures` | `3` | Corrections allowed by the final verify |
 | `merge` | `base_branch` | the Base branch from `refine/brief.md` | Branch to merge into |
 
 `implement` needs `collaboration.mode: assistants`, the writers in the flow's `team`, and a
 collaboration profile per review perspective, named prefix + perspective: `correctness`, `tests`, `spec`,
 `reliability`, `simplicity`, `security`. The first three review every unit; the rest join when the diff calls for
 them. The rules are in [perspectives.md](implement/contracts/perspectives.md).
+
+## Split the work with the user
+
+With [planned stages](https://github.com/akopichin/afm/blob/main/docs/planned-stages.md) `refine` proposes how to
+divide the work, in order or side by side, and adds the stages the user approved. It does so when an insertion
+point reads its plan file; otherwise it only writes the brief and the delta.
+
+```yaml
+templates:
+  implement: { use: ..., command: my-coordinator, with: ... }   # the names implement and integrate are fixed
+  integrate: { use: ..., command: my-coordinator, with: { verifier: my-verifier } }
+
+stages:
+  - { use: ..., id: refine, command: my-refiner }
+  - { id: build, depends_on: [refine], stages_from: refine/stages.json, max_stages: 8 }
+  - { use: ..., id: docs, depends_on: [build] }
+```
 
 [dev-spec-lite](../pipelines/dev-spec-lite/flow.yaml) is a complete example. Its
 [agents.yaml](../pipelines/dev-spec-lite/agents.yaml) has the recipes and profiles.

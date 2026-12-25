@@ -1,8 +1,8 @@
 schema_version: 2
 kind: stage
 name: implement
-version: 1.0.0
-description: Implementation of an approved brief and delta - a coordinator with writers, reviewers chosen by each unit's diff, final read-only verify. Needs collaboration, git, writers in the flow's team and reviewer profiles.
+version: 1.1.0
+description: Implementation of an approved brief and delta, or of one part of them - a coordinator with writers, reviewers chosen by each unit's diff, final read-only verify. Needs collaboration, git, writers in the flow's team and reviewer profiles.
 resources:
 - contracts
 params:

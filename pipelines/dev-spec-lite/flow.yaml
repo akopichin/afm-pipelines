@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/akopichin/afm/main/schema/flow.schema.json
-# Run with AFM 3.5.0+: afm run --pipeline <package-source> --worktree <name>
+# Run with AFM 4.0.0+: afm run --pipeline <package-source> --worktree <name>
 name: dev-spec-lite
 description: "Refine with the user, implement with TDD, review with up to six focused reviewers, sync specs, commit"
 worktrees: true
@@ -27,39 +27,57 @@ team:
       Implement the units the coordinator sends you, following the writer contract they name.
       Edit only the files granted in the request; ask before touching others.
 
-# The stages are shared packs, see stages/README.md of this repository. Models, roles and the team stay here.
-stages:
-  - use:
+templates:
+  implement:
+    use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.0.0
-      path: stages/refine
-    id: refine
-    command: dev-spec-lite-refiner
-
-  - use:
-      git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.0.0
+      ref: stages-v1.1.0
       path: stages/implement
-    id: implement
-    depends_on: [refine]
+    description: "Implements the whole delta or one approved part of it: a coordinator with writers, review by the diff, final verify."
     command: dev-spec-lite-coordinator
     browser: false
     with:
       writers: writer-a, writer-b
       reviewer_profile_prefix: dev-spec-lite-reviewer-
       verifier: dev-spec-lite-verifier
+  integrate:
+    use:
+      git: https://github.com/akopichin/afm-pipelines.git
+      ref: stages-v1.1.0
+      path: stages/integrate
+    description: "Checks two or more finished parts together and fixes what is broken between them. One, last, after all parts."
+    command: dev-spec-lite-coordinator
+    browser: false
+    with:
+      verifier: dev-spec-lite-verifier
+
+# The stages are shared packs, see stages/README.md of this repository. Models, roles and the team stay here.
+stages:
+  - use:
+      git: https://github.com/akopichin/afm-pipelines.git
+      ref: stages-v1.1.0
+      path: stages/refine
+    id: refine
+    command: dev-spec-lite-refiner
+
+  # refine agrees with the user how to split the work and writes the plan; afm adds its stages here.
+  - id: build
+    name: "Implement by the approved split"
+    depends_on: [refine]
+    stages_from: refine/stages.json
+    max_stages: 8
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.0.0
+      ref: stages-v1.1.0
       path: stages/docs
     id: docs
-    depends_on: [implement]
+    depends_on: [build]
     command: dev-spec-lite-docs
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.0.0
+      ref: stages-v1.1.0
       path: stages/merge
     id: merge
     depends_on: [docs]

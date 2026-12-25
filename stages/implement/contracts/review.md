@@ -22,6 +22,10 @@ from brief.md, narrowed to:
 - the seams between units: calls and shared data across files of different units;
 - delta requirements that no unit covered.
 
+If the stage did one part of the delta (the Split section of brief.md lists several), the scope is that part: its
+requirement IDs, and the files named in its packs and `execution_summary.md`. Changed files of
+other parts, their requirements and a check that fails only because of them are not findings.
+
 If every hash matches and there is one unit, confirm that and the Checks result and stop.
 Without review packs, review the whole change.
 

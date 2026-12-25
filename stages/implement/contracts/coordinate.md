@@ -5,6 +5,15 @@ unit reviewed, integrate. Keep it small: no extra roles, no repeated broad check
 The stage prompt gives the inputs: where the approved brief.md and delta.md are, the writers, the
 senior writer (or none), the reviewer profiles and the contract paths.
 
+## When the stage does one part
+If the `<stage_task>` block of the prompt names one part of the delta, the part is your whole scope: its
+requirement IDs, its files, its units. The other parts belong to sibling stages in the same worktree.
+- Treat uncommitted changes of earlier parts as the baseline, not as yours to review or redo.
+- Another part may be running now. Never edit, revert or format its files, and leave them out of
+  your review packs. If a check fails only because of its files, record that in
+  `execution_summary.md` instead of fixing them; the integrate stage checks the parts together.
+- If your part cannot be done without a file of another part, ask the user with `afm stage ask`.
+
 ## Every turn starts with reconcile
 Load `$AFM_STAGE_DIR/ledger.json`, `<your_requests>`, `<your_helpers>` and `afm agent inbox`.
 afm's records are the truth: a request or helper that exists there but not in the ledger WAS
@@ -71,6 +80,6 @@ Ask with `afm stage ask` (options: Fix again, Accept as is, Stop) and follow the
 fail the stage on your own.
 
 ## 6. Finish
-Run the Checks from brief.md once on the combined result. Write `execution_summary.md`: units
+Run the Checks from brief.md once on the combined result of this stage. Write `execution_summary.md`: units
 and owners, changed files, check results, review rounds, accepted-as-is findings. Never write the
 final summary while requests or helpers are pending.

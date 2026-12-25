@@ -350,7 +350,7 @@ stages:
   # The shared pack brings the choice of reviewers by the diff; the rest of the stage is this pipeline's own.
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.0.0
+      ref: stages-v1.1.0
       path: stages/implement
     id: implement
     name: "Implement and review by the diff"

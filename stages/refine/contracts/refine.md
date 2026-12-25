@@ -20,5 +20,40 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
 5. Write `delta.md` (format in spec-format.md): ADDED / MODIFIED / REMOVED requirements
    with GIVEN/WHEN/THEN scenarios. Behavior only; no design or task lists. A change
    that keeps behavior writes `No behavior change` and a one-line reason.
-6. Show the user brief.md and delta.md in the final question and ask for approval.
-   Apply their corrections and ask again until approved. Approval ends the stage.
+6. If your prompt has a `<stage_plan>` block, prepare the split by the next section.
+7. Show the user brief.md, delta.md and the split, if there is one, in the final question and ask
+   for approval. Apply their corrections and ask again until approved. Approval ends the stage;
+   with a split, write the stage plan file first.
+
+## Split into stages
+
+The user decides how the work is divided into stages; you propose. Read the code the delta touches
+and choose:
+- one piece - the default for a task one coordinator can finish and review as a whole;
+- several parts in order - a large task whose parts each give a working, testable result;
+- parts side by side - only when no file, tests and generated files included, is changed by two of
+  them, and neither needs the other's code. All stages share one working directory.
+A mixed order is fine. Use as few parts as the task allows, never one per file or per layer.
+
+In the final question, after the brief and the delta, show the split in this form:
+
+    Split: <N> parts, <in order | side by side | the mixed order in words>. Why: <one sentence>
+    1. <name> - <what works when it is done>; <requirement IDs>; files: <main files or folders>
+    2. <name> - ...; after 1, because <what it needs from it>
+
+For one piece: `Split: one piece. Why: <one sentence>`. Offer as options "Approve" and those of
+"One piece", "In order", "Side by side" that differ from the proposal and make sense; the user can
+also describe another split in words. An option may approve a named split at once ("Approve: 2 parts
+in order"). Any other answer changes the split: show the new one and ask again, without repeating
+the brief and the delta if they did not change. If the user wants parts side by side that change the same files, name these files and
+what can go wrong, offer the closest safe order, and follow their decision.
+
+After approval copy the approved split into a `Split` section of brief.md and write the plan file
+the `<stage_plan>` block describes, exactly as approved: one `implement` stage per part, with
+`depends_on` for every "after". With two or more parts add one last `integrate` stage that depends
+on all of them. A stage sees brief.md and delta.md but not your dialog, so its `task` says:
+- the part's name and result, and its requirement and scenario IDs from delta.md;
+- its files, and which files belong to the other parts;
+- what it takes from the parts before it and what it must leave for the parts after it.
+Together the parts cover every requirement of delta.md, each in exactly one part. What can be checked
+only with a later part goes into the task of that part.
