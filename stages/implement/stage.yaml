@@ -1,10 +1,11 @@
 schema_version: 2
 kind: stage
 name: implement
-version: 1.1.0
-description: Implementation of an approved brief and delta, or of one part of them - a coordinator with writers, reviewers chosen by each unit's diff, final read-only verify. Needs collaboration, git, writers in the flow's team and reviewer profiles.
+version: 1.2.0
+description: Implementation of an approved brief and delta, or of one part of them - a coordinator with writers, reviewers chosen by each unit's diff, a check that the code did not get more complex, final read-only verify. Needs collaboration, git, uv, npm, writers in the flow's team and reviewer profiles.
 resources:
 - contracts
+- scripts
 params:
   brief_stage: {default: refine}
   writers: {default: "writer-a, writer-b"}
@@ -12,12 +13,14 @@ params:
   reviewer_profile_prefix: {default: implement-reviewer-}
   verifier: {default: claude}
   max_failures: {type: int, default: 3}
+  complexity_limit: {type: int, default: 15}
 stage:
   name: "Implement and review"
   agents: [auto]
   artifacts:
     - {name: summary, path: ./execution_summary.md}
     - {name: ledger, path: ./ledger.json, inline: false}
+  script_before: uv run --script "${pack.dir}/scripts/complexity.py" start --limit ${params.complexity_limit}
   prompt: |
     You coordinate this stage. Read and follow ${pack.dir}/contracts/coordinate.md
     (units, writers, per-unit review with spawned reviewers, ledger). Its inputs are:
@@ -27,9 +30,13 @@ stage:
     - senior writer (team id) for escalation: ${params.senior_writer};
     - reviewer profile of a perspective: ${params.reviewer_profile_prefix}<perspective>;
     - contracts to name in requests: ${pack.dir}/contracts/writer.md for writers,
-      ${pack.dir}/contracts/review.md for reviewers.
+      ${pack.dir}/contracts/review.md for reviewers;
+    - complexity check: uv run --script "${pack.dir}/scripts/complexity.py" check --limit ${params.complexity_limit}
   verify:
     steps:
+      - name: "Complexity"
+        run: uv run --script "${pack.dir}/scripts/complexity.py" check --limit ${params.complexity_limit}
+        timeout: 5m
       - name: "Final review"
         command: ${params.verifier}
         timeout: 20m

@@ -1,6 +1,6 @@
 schema_version: 2
 name: dev-spec-lite
-version: 1.5.0
+version: 1.6.0
 description: Lightweight spec-driven development - interactive refinement with a behavior delta and an agreed split of the work, a coordinator with writers, up to six focused reviewers chosen by the diff, final verify and spec sync.
 entrypoint: flow.yaml
 agents: agents.yaml
@@ -48,3 +48,5 @@ requirements:
   browser: false
   tools:
   - git
+  - uv
+  - npm

@@ -19,7 +19,7 @@ requirement IDs, its files, its units. The other parts belong to sibling stages 
 Load `$AFM_STAGE_DIR/ledger.json`, `<your_requests>`, `<your_helpers>` and `afm agent inbox`.
 afm's records are the truth: a request or helper that exists there but not in the ledger WAS
 sent - record it, never resend or respawn it. Write the ledger via temp file + rename. It holds:
-units (id, owner, owned files, baseline commit, status accepted or not), request and message ids
+units (id, owner, every owned file as its full path from the repository root, baseline commit, status accepted or not), request and message ids
 with purpose, helper task ids, review round per unit, round findings.
 
 ## 1. Units
@@ -64,6 +64,28 @@ refused by a quota, run the reviewers in two batches. Then read every
 `afm agent helper-result --task-id <id>`; a failed or cancelled reviewer is missing coverage:
 spawn it again once.
 
+### Complexity
+Before you freeze the worktree for review, run the complexity check from the stage prompt. It compares the tree with
+the start of the stage and fails on a new function above the limit, on growth of a function above it, and on
+copied code. Files that only a sibling part's ledger names are left to that part. The same check opens the stage's verify, so a problem you leave comes back. It runs on the whole
+tree: while another writer is active, treat only this unit's files as final.
+
+For each reported function or copy send its owner a linked request with the report line and this rule:
+make the code easier to follow - drop needless branches and cases, return early, reuse what exists, separate
+parts that have a meaning of their own. Lowering the number is not the goal: do not cut a function into pieces that
+only make sense together. When the problem itself is complex, the owner leaves the code and answers why.
+
+Then spawn one reviewer with the `simplicity` perspective, whatever the diff's size. Its instruction names
+the Complexity section of the review contract, `$AFM_STAGE_DIR/complexity/returned.jsonl`, the commit in
+`$AFM_STAGE_DIR/complexity/base`, and the owner's reasons. It judges every reported item:
+- simpler: done;
+- split for the number: the owner puts the pieces back together or finds a real simplification;
+- justified: add `{"file", "function", "after", "reason", "reviewer"}` to the array in
+  `$AFM_STAGE_DIR/complexity/accepted.json` (`"lines"` instead of `"after"` and an empty function for a copy; values
+  from `complexity/report.json`, reviewer is the helper's task id). Only an item the reviewer called justified goes there.
+At most 2 such rounds, then ask the user as in step 5. If the check says that complexity was not
+measured, that is not a code problem: tell the user.
+
 ## 5. Findings
 Verify each critical/major finding against the code yourself; drop what has no reachable failing
 scenario, merge duplicates by root cause. Send the valid ones to the unit's owner as one linked
@@ -82,5 +104,6 @@ fail the stage on your own.
 
 ## 6. Finish
 Run the Checks from brief.md once on the combined result of this stage. Write `execution_summary.md`: units
-and owners, changed files, check results, review rounds, accepted-as-is findings. Never write the
+and owners, changed files, check results, review rounds, accepted-as-is findings, functions returned by the
+complexity check with the reviewer's judgement. Never write the
 final summary while requests or helpers are pending.

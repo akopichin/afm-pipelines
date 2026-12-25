@@ -8,7 +8,7 @@ requires AFM 4.0.0+.
 | Pack | What the stage does | Used by |
 | --- | --- | --- |
 | `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. In a flow with planned stages also agrees on the split of the work | dev-spec-lite |
-| `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a final read-only verify | dev-spec-lite; dev-spec and dev-spec-split take the choice of reviewers |
+| `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a [check](#complexity-check) that the code did not get harder to read; a final read-only verify | dev-spec-lite; dev-spec and dev-spec-split take the choice of reviewers |
 | `integrate` | Checks two or more finished parts together: calls and data between them, uncovered requirements, the project's checks; fixes what is broken | dev-spec-lite |
 | `docs` | Applies the delta to `specs/` by requirement ID, checks the specs, commits code and specs together | dev-spec-lite |
 | `merge` | Asks the user, then merges into the local base branch; never pushes | dev-spec-lite |
@@ -19,14 +19,14 @@ requires AFM 4.0.0+.
 stages:
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.1.0
+      ref: stages-v1.2.0
       path: stages/refine
     id: refine
     command: my-refiner
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.1.0
+      ref: stages-v1.2.0
       path: stages/implement
     id: implement
     depends_on: [refine]
@@ -52,6 +52,7 @@ in the directory of an earlier stage, `refine` unless you name another one.
 | `implement` | `writers` | `writer-a, writer-b` | Team ids of the writers, as text |
 | `implement` | `senior_writer` | `none` | Team id of a stronger writer. A unit goes to it once after two rejected review rounds. With `none` the user decides at that point |
 | `implement` | `reviewer_profile_prefix` | `implement-reviewer-` | Beginning of the reviewers' profile names, see below |
+| `implement` | `complexity_limit` | `15` | Limit of the [complexity check](#complexity-check); `0` turns it off |
 | `implement`, `integrate` | `verifier` | `claude` | Command of the final verify agent |
 | `implement`, `integrate` | `max_failures` | `3` | Corrections allowed by the final verify |
 | `merge` | `base_branch` | the Base branch from `refine/brief.md` | Branch to merge into |
@@ -60,6 +61,21 @@ in the directory of an earlier stage, `refine` unless you name another one.
 collaboration profile per review perspective, named prefix + perspective: `correctness`, `tests`, `spec`,
 `reliability`, `simplicity`, `security`. The first three review every unit; the rest join when the diff calls for
 them. The rules are in [perspectives.md](implement/contracts/perspectives.md).
+
+## Complexity check
+
+`implement` compares the code with what it was when the stage started and returns the work when
+
+- a new function has cognitive complexity above the limit;
+- a function above the limit grew by 3 or more;
+- 15 or more lines of code were copied.
+
+Old problems do not count, and neither do tests, generated files and bundles. It works for the languages of
+[lizard](https://github.com/terryyin/lizard), Go, TypeScript, Python, Java and others; copies are found by
+[jscpd](https://github.com/kucherenko/jscpd). The writer simplifies the code or explains why it has to be complex,
+and the `simplicity` reviewer judges it: simpler, split only for the number, or justified. The
+final verify checks that judgement again. Needs `uv` and `npm`; the first start downloads both tools. Results are in the
+stage directory under `complexity/`.
 
 ## Split the work with the user
 

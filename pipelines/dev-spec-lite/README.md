@@ -6,8 +6,8 @@ No frozen helpers, receipts, fingerprints or C4 gates - the project's own test a
 lint commands are the checks. Requires AFM 4.0.0+.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.12.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.12.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.14.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.14.0 \
   --worktree my-change --idle-timeout 24h
 ```
 
@@ -34,6 +34,9 @@ implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands in
   |                           the diff touches concurrency/I-O/shutdown, adds files, types or ~150+ lines,
   |                           or touches access rights, secrets, outside input or commands.
   |                           Max 2 rounds per unit, then it asks you instead of failing.
+  |                           If the change makes functions too complex or copies code, the writer
+  |                           simplifies it and the simplicity reviewer checks that it became clearer,
+  |                           not just cut into pieces (see Complexity check in stages/README.md).
   |                           One such stage per approved part, in the approved order.
   |  Final verify: Sol 6.2 medium; reads the review packs and checks only code changed after review
   |  (file hashes), the seams between units and uncovered requirements; up to 3 corrections,

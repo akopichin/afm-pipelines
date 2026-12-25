@@ -12,11 +12,12 @@ const afm=process.env.AFM_BIN||'afm';
 // Pipelines take stage packs from GitHub by tag. Here that address leads to this checkout's stages/, so the
 // tests need no network and check the packs together with the pipelines. AFM drops GIT_* variables: use HOME.
 const home=fs.mkdtempSync(path.join(os.tmpdir(),'pipelines-home-'));
-const stagesTag='stages-v1.1.0',stagesURL='https://github.com/akopichin/afm-pipelines.git';
+// dev-spec and dev-spec-split stay on the previous packs.
+const stagesTag='stages-v1.2.0',previousTag='stages-v1.1.0',stagesURL='https://github.com/akopichin/afm-pipelines.git';
 const commitAll=repo=>{for(const args of [['init','-q'],['add','.'],['-c','user.name=Test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','-qm','Fixture']])execFileSync('git',['-C',repo,...args]);};
 {
   const repo=path.join(home,'stages-repo');fs.cpSync(path.join(root,'stages'),path.join(repo,'stages'),{recursive:true});
-  commitAll(repo);execFileSync('git',['-C',repo,'tag',stagesTag]);
+  commitAll(repo);for(const tag of [stagesTag,previousTag])execFileSync('git',['-C',repo,'tag',tag]);
   fs.writeFileSync(path.join(home,'.gitconfig'),`[url "file://${repo}"]\n\tinsteadOf = ${stagesURL}\n`);
 }
 after(()=>{execFileSync('chmod',['-R','u+w',home]);fs.rmSync(home,{recursive:true,force:true});});
@@ -137,12 +138,13 @@ for (const name of ['dev-pipeline', 'dev-spec', 'dev-spec-split']) {
 }
 for (const [name, packs, templates] of [['dev-spec-lite', ['refine', 'docs', 'merge'], ['implement', 'integrate']], ['dev-spec', ['implement'], []], ['dev-spec-split', [], ['implement']]]) {
   test(`${name} runs on the shared stage packs`,t=>{
+    const ref=name==='dev-spec-lite'?stagesTag:previousTag;
     const project=temporary(t),source=path.join(root,'pipelines',name);
     const flow=read(path.join(source,'flow.yaml')),used=flow.stages.filter(s=>s.use);
     assert.deepEqual(used.map(s=>s.id),packs);
-    for(const stage of used)assert.deepEqual(stage.use,{git:stagesURL,ref:stagesTag,path:`stages/${stage.id}`});
+    for(const stage of used)assert.deepEqual(stage.use,{git:stagesURL,ref,path:`stages/${stage.id}`});
     assert.deepEqual(Object.keys(flow.templates||{}).filter(id=>flow.templates[id].use),templates);
-    for(const id of templates)assert.deepEqual(flow.templates[id].use,{git:stagesURL,ref:stagesTag,path:`stages/${id}`});
+    for(const id of templates)assert.deepEqual(flow.templates[id].use,{git:stagesURL,ref,path:`stages/${id}`});
     // validate reads one flow file, not the package: hand it the package's recipes as the project's own.
     fs.mkdirSync(path.join(project,'.afm'));fs.copyFileSync(path.join(source,'agents.yaml'),path.join(project,'.afm/config.yaml'));
     const result=spawnSync(afm,['--dir',project,'validate','--show-resolved',path.join(source,'flow.yaml')],{encoding:'utf8',timeout:60000,env});

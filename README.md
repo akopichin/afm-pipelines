@@ -48,6 +48,7 @@ Node.js 22+, Python 3.9+, AFM 4.0.0+ and Chrome for browser checks:
 ```sh
 npm ci
 npm test
+pip install lizard==1.26.2 && python3 -B tests/test_complexity.py
 python3 -B -m unittest discover -s pipelines/dev-pipeline/tests -p 'test_*.py'
 npm run test:planning-browser
 cd pipelines/refactor

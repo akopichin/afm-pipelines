@@ -12,6 +12,23 @@ Read-only: do not edit files, commit, install tools or start the app. Checks the
 reports as passed are evidence: do not re-run them. Run nothing heavier than a single
 targeted test to confirm a suspicion.
 
+## Complexity
+
+Only when your request names this section, or in the final verify when `complexity/returned.jsonl` exists in the stage
+directory. Each of its lines is one failed check: functions with the complexity before and after, and copied code.
+Compare the code at the commit in `complexity/base` with the current code and judge every reported item:
+
+- **simpler** - a reader follows it with less effort: fewer branches and cases, early returns, a duplicate gone, or
+  a part moved out that has a meaning of its own: you can say what it does without mentioning the caller;
+- **split for the number** - the same logic scattered: helpers with one caller that take many of its locals or change
+  its state, names like `part2` or `handleRest`, flags passed to reach a branch, or a jump between functions
+  needed to follow one case;
+- **justified** - the code is unchanged, the problem itself is complex, and splitting would only scatter it.
+
+Return a judgement with one sentence of evidence for each item. "Split for the number" and an unconvincing reason
+are MAJOR findings here: `file:line` and what a reader now has to do are enough, no failing scenario is needed.
+Do not ask for more than the reported items, and do not demand a lower number when the code is clear.
+
 ## Final verify
 
 The units were already reviewed; do not repeat that work. Read `review/*.md` and
@@ -20,7 +37,9 @@ from brief.md, narrowed to:
 - files whose `sha256sum` differs from the hashes in their pack, and changed files in no pack:
   review them in full;
 - the seams between units: calls and shared data across files of different units;
-- delta requirements that no unit covered.
+- delta requirements that no unit covered;
+- the Complexity section above, when it applies: every entry of `complexity/accepted.json` was called justified by the
+  reviewer whose task id it names, and the fixes made the code simpler, not just scattered.
 
 If the stage did one part of the delta (the Split section of brief.md lists several), the scope is that part: its
 requirement IDs, and the files named in its packs and `execution_summary.md`. Changed files of
@@ -42,7 +61,7 @@ Every finding MUST contain all of:
 3. the real caller or path in this repository that reaches it.
 
 A finding without all three is dropped. Do NOT report: style, naming, formatting,
-"could be simplified", missing comments, hypothetical races, defensive checks for
+"could be simplified" (outside the Complexity section), missing comments, hypothetical races, defensive checks for
 impossible input, path aliasing and other exotic corner cases, pre-existing
 problems, speculative refactors. When unsure whether it is reachable, leave it out.
 
