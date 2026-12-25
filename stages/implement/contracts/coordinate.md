@@ -12,6 +12,7 @@ requirement IDs, its files, its units. The other parts belong to sibling stages 
 - Another part may be running now. Never edit, revert or format its files, and leave them out of
   your review packs. If a check fails only because of its files, record that in
   `execution_summary.md` instead of fixing them; the integrate stage checks the parts together.
+- Do not commit, even if the task mentions commits: the docs stage commits all parts together.
 - If your part cannot be done without a file of another part, ask the user with `afm stage ask`.
 
 ## Every turn starts with reconcile

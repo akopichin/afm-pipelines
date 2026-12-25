@@ -58,4 +58,5 @@ on all of them. A stage sees brief.md and delta.md but not your dialog, so its `
 - its files, and which files belong to the other parts;
 - what it takes from the parts before it and what it must leave for the parts after it.
 Together the parts cover every requirement of delta.md, each in exactly one part. What can be checked
-only with a later part goes into the task of that part.
+only with a later part goes into the task of that part. No commit rules in a `task`: only the docs
+stage commits.
