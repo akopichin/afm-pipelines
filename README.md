@@ -1,6 +1,6 @@
 # AFM Pipelines v2
 
-Reusable workflow packages for AFM 3.5.0 or later (dev-spec-lite needs 4.0.0). Run packages directly from
+Reusable workflow packages for AFM 3.5.0 or later (dev-spec-lite and dev-spec-split need 4.0.0). Run packages directly from
 Git or a local checkout; no catalog installer, npm install or project copies
 are needed. AFM resolves the Git revision, caches an immutable snapshot and
 assembles recipes/profiles in memory without editing your configuration.
@@ -8,6 +8,7 @@ assembles recipes/profiles in memory without editing your configuration.
 | Package | Purpose |
 | --- | --- |
 | [dev-spec](pipelines/dev-spec/README.md) | Develop a change from an approved spec delta, exercise it and update the project specs. |
+| [dev-spec-split](pipelines/dev-spec-split/README.md) | Trial. dev-spec for large tasks: the planner also proposes how to split the work into stages; you approve or change the split, and a last stage checks the parts together. |
 | [dev-spec-lite](pipelines/dev-spec-lite/README.md) | Lightweight spec-driven change: interactive refinement with a behavior delta, up to six focused reviewers chosen by the diff, spec sync and local merge. |
 | [review](pipelines/review/README.md) | Five independent review perspectives, deduplicated findings and a ranked report. |
 | [refactor](pipelines/refactor/README.md) | Two-architect analysis and a user-approved architecture workshop; does not implement changes. |
@@ -27,7 +28,7 @@ the current checkout; omit `--worktree` when reviewing uncommitted changes.
 A tag or full commit makes the source reproducible. Local development works with `--pipeline ./pipelines/dev-spec`.
 
 Stages that several packages share live in [`stages/`](stages/README.md) as stage packs. AFM fetches them
-from this repository by tag when a run starts, so the first start of dev-spec and dev-spec-lite needs access to
+from this repository by tag when a run starts, so the first start of dev-spec, dev-spec-split and dev-spec-lite needs access to
 GitHub even from a local checkout. You can use the same packs in your own flow.
 
 Configure Docker, `docker.autoShim`, collaboration, browser access and provider

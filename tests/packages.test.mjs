@@ -29,7 +29,7 @@ function inspect(project,source,options) {
   assert.equal(result.status,0,result.error?.message||result.stderr||result.stdout);
   return JSON.parse(result.stdout);
 }
-for(const name of ['dev-pipeline','dev-spec','dev-spec-lite','refactor','review']) {
+for(const name of ['dev-pipeline','dev-spec','dev-spec-split','dev-spec-lite','refactor','review']) {
   test(`${name} v2 resolves complete roles and options without installation`,t=>{
     const project=temporary(t),source=path.join(root,'pipelines',name),manifest=read(path.join(source,'pipeline.yaml'));
     const config=read(path.join(source,'agents.yaml')),flow=read(path.join(source,'flow.yaml'));
@@ -121,7 +121,7 @@ test('dev coordinator snapshots contain bounded health waits and safe early repl
   assert.match(health,/One automatic replacement per logical assignment/);
   assert.match(health,/Infrastructure failures are not product rejection rounds/);
 });
-for (const name of ['dev-pipeline', 'dev-spec']) {
+for (const name of ['dev-pipeline', 'dev-spec', 'dev-spec-split']) {
   test(`${name} bootstrap runs in a linked worktree with only AFM_PIPELINE_DIR`,t=>{
     const project=temporary(t),run=path.join(project,'.afm/runs/test'),stage=path.join(run,'bootstrap');
     const git=(...args)=>execFileSync('git',['-C',project,...args],{encoding:'utf8'}).trim();
@@ -131,17 +131,17 @@ for (const name of ['dev-pipeline', 'dev-spec']) {
     const result=spawnSync('sh',['-c',flow.stages[0].script],{cwd:worktree,env:{...process.env,AFM_PIPELINE_DIR:source,AFM_STAGE_DIR:stage},encoding:'utf8',timeout:30000});
     assert.equal(result.status,0,result.error?.message||result.stderr||result.stdout);
     for(const file of ['helper.py','flow.yaml','metadata.json','project-contract.md','planning/workbench.mjs'])assert(fs.existsSync(path.join(stage,file)),file);
-    if (name === 'dev-spec') assert(fs.existsSync(path.join(stage,'spec_contract.py')));
+    if (name !== 'dev-pipeline') assert(fs.existsSync(path.join(stage,'spec_contract.py')));
     assert(!fs.existsSync(path.join(project,'pipelines')));
   });
 }
-for (const [name, packs, templates] of [['dev-spec-lite', ['refine', 'docs', 'merge'], ['implement', 'integrate']], ['dev-spec', ['implement'], []]]) {
+for (const [name, packs, templates] of [['dev-spec-lite', ['refine', 'docs', 'merge'], ['implement', 'integrate']], ['dev-spec', ['implement'], []], ['dev-spec-split', [], ['implement']]]) {
   test(`${name} runs on the shared stage packs`,t=>{
     const project=temporary(t),source=path.join(root,'pipelines',name);
     const flow=read(path.join(source,'flow.yaml')),used=flow.stages.filter(s=>s.use);
     assert.deepEqual(used.map(s=>s.id),packs);
     for(const stage of used)assert.deepEqual(stage.use,{git:stagesURL,ref:stagesTag,path:`stages/${stage.id}`});
-    assert.deepEqual(Object.keys(flow.templates||{}),templates);
+    assert.deepEqual(Object.keys(flow.templates||{}).filter(id=>flow.templates[id].use),templates);
     for(const id of templates)assert.deepEqual(flow.templates[id].use,{git:stagesURL,ref:stagesTag,path:`stages/${id}`});
     // validate reads one flow file, not the package: hand it the package's recipes as the project's own.
     fs.mkdirSync(path.join(project,'.afm'));fs.copyFileSync(path.join(source,'agents.yaml'),path.join(project,'.afm/config.yaml'));
@@ -159,6 +159,13 @@ for (const [name, packs, templates] of [['dev-spec-lite', ['refine', 'docs', 'me
     for(const id of perspectives)assert(profiles[`dev-spec-lite-reviewer-${id}`],id);
   });
 }
+test('dev-spec-split adds the approved split and keeps the final evidence in implement',()=>{
+  const flow=read(path.join(root,'pipelines/dev-spec-split/flow.yaml')),stage=id=>flow.stages.find(s=>s.id===id);
+  assert.deepEqual(Object.keys(flow.templates),['implement','integrate']);
+  assert.equal(stage('build').stages_from,'plan/stages.json');assert.deepEqual(stage('live-run').depends_on,['plan','build']);
+  assert(!stage('implement'),'the id belongs to the last stage of the split');
+  assert.equal(flow.templates.implement.verify.steps[0].run,flow.templates.integrate.verify.steps[0].run);
+});
 test('dev-spec-lite adds the approved parts before docs, whatever their order',t=>{
   const project=temporary(t),source=path.join(root,'pipelines/dev-spec-lite'),flow=read(path.join(source,'flow.yaml'));
   const point=flow.stages.find(s=>s.stages_from);

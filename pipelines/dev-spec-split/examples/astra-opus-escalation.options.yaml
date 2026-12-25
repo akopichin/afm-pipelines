@@ -1,0 +1,20 @@
+docker:
+  agents:
+    dev-spec-split-escalation-verifier:
+      type: claude
+      model: claude-fable-5-1
+      reasoning: medium
+      auth:
+        from: env:CLAUDE_CODE_OAUTH_TOKEN
+        to: env:CLAUDE_CODE_OAUTH_TOKEN
+    dev-spec-split-escalation-architect:
+      type: codex
+      model: gpt-6-astra
+      reasoning: xhigh
+    dev-spec-split-default-writer-opus:
+      type: claude
+      model: claude-opus-5-6
+      reasoning: xhigh
+      auth:
+        from: env:CLAUDE_CODE_OAUTH_TOKEN
+        to: env:CLAUDE_CODE_OAUTH_TOKEN

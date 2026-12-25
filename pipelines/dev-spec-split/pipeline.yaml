@@ -1,0 +1,57 @@
+schema_version: 2
+name: dev-spec-split
+version: 1.0.0
+description: Trial. dev-spec whose planner also proposes how to split the work into stages. You approve one piece
+  or several parts in order; a last stage checks the parts together.
+entrypoint: flow.yaml
+agents: agents.yaml
+resources:
+- package.json
+- README.md
+- LICENSE
+- scripts
+- skills
+- docs
+- planning
+roles:
+  writer_backend:
+    command: dev-spec-split-default-writer-backend
+    profile: dev-spec-split-default-writer-backend
+  writer_frontend:
+    command: dev-spec-split-default-writer-frontend
+    profile: dev-spec-split-default-writer-frontend
+  writer_opus:
+    command: dev-spec-split-default-writer-opus
+    profile: dev-spec-split-default-writer-opus
+  escalation_architect:
+    command: dev-spec-split-escalation-architect
+    profile: dev-spec-split-escalation-architect
+  escalation_verifier:
+    command: dev-spec-split-escalation-verifier
+    profile: dev-spec-split-escalation-verifier
+  coordinator_plan:
+    command: dev-spec-split-default-coordinator-plan
+    profile: dev-spec-split-default-coordinator-plan
+  coordinator_work:
+    command: dev-spec-split-default-coordinator-work
+    profile: dev-spec-split-default-coordinator-work
+  coordinator_docs:
+    command: dev-spec-split-default-coordinator-docs
+    profile: dev-spec-split-default-coordinator-docs
+  verifier:
+    command: dev-spec-split-default-verifier
+    profile: dev-spec-split-default-verifier
+  architect:
+    command: dev-spec-split-architect
+    profile: dev-spec-split-architect
+  ux:
+    command: dev-spec-split-ux
+    profile: dev-spec-split-ux
+requirements:
+  docker_auto_shim: true
+  collaboration: true
+  browser: true
+  tools:
+  - git
+  - node
+  - python3

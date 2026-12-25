@@ -8,7 +8,7 @@ requires AFM 4.0.0+.
 | Pack | What the stage does | Used by |
 | --- | --- | --- |
 | `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. In a flow with planned stages also agrees on the split of the work | dev-spec-lite |
-| `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a final read-only verify | dev-spec-lite; dev-spec takes the choice of reviewers |
+| `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a final read-only verify | dev-spec-lite; dev-spec and dev-spec-split take the choice of reviewers |
 | `integrate` | Checks two or more finished parts together: calls and data between them, uncovered requirements, the project's checks; fixes what is broken | dev-spec-lite |
 | `docs` | Applies the delta to `specs/` by requirement ID, checks the specs, commits code and specs together | dev-spec-lite |
 | `merge` | Asks the user, then merges into the local base branch; never pushes | dev-spec-lite |
