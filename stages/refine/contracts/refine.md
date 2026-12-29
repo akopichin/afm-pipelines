@@ -17,7 +17,8 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
    - Goal (2-4 lines) and Out of scope;
    - Decisions: each answered question with its answer;
    - Base: the branch to merge into (`git branch --show-current` of the main checkout);
-   - Checks: the exact project commands for tests and lint (from AGENTS.md/Makefile);
+   - Checks: the exact project commands for tests and lint (from AGENTS.md/Makefile). They run before
+     the specs are updated, so a command that reads `specs/` goes on a separate line "After docs";
    - Affected domains: spec files and requirement IDs.
 5. Write `delta.md` (format in spec-format.md): ADDED / MODIFIED / REMOVED requirements
    with GIVEN/WHEN/THEN scenarios. Behavior only; no design or task lists. A change
@@ -58,5 +59,6 @@ on all of them. A stage sees brief.md and delta.md but not your dialog, so its `
 - its files, and which files belong to the other parts;
 - what it takes from the parts before it and what it must leave for the parts after it.
 Together the parts cover every requirement of delta.md, each in exactly one part. What can be checked
-only with a later part goes into the task of that part. No commit rules in a `task`: only the docs
-stage commits.
+only with a later part goes into the task of that part. A `task` is about code and tests only: the docs
+stage updates `specs/`, checks them and commits, so no spec edits, spec checks or commit rules in a
+`task`, even when the project rules ask to update specs with the code.

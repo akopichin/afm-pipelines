@@ -27,6 +27,9 @@ Read brief.md and delta.md. Split into units that each deliver delta behavior. U
 parallel only when their owned files (tests included) are disjoint; otherwise run them in order.
 A small task is ONE unit. When no writer is active you may write a small unit yourself.
 Never edit files owned by an active writer.
+`specs/` belongs to the docs stage, which runs after this one. Neither you nor a writer edits it, and
+no check of it (size, IDs, a search over `specs/`) is part of acceptance, even if the stage task, the
+brief or the project rules ask for it. Record what you left to docs in `execution_summary.md`.
 
 ## 2. Hand over
 Per unit send one self-contained request: `afm agent send --to <writer> --kind request`

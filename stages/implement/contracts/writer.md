@@ -12,4 +12,5 @@
 - Comments: at most 2 lines, explain why, not what. No task numbers or history.
 - Run the checks of your unit and fix failures. Reply to the request with the changed
   files, the red-to-green evidence and the check result; an acknowledgement alone is not a reply.
-- Do not commit or push. Do not touch specs/ - the docs stage owns them.
+- Do not commit or push. Do not touch specs/ - the docs stage owns them. If
+  a request asks for a spec edit or a check of specs/, skip that part and say so in the reply.

@@ -1,7 +1,7 @@
 {
   "name": "afm-pipeline-dev-spec-lite",
   "private": true,
-  "version": "1.6.1",
+  "version": "1.6.2",
   "afmRuntimeFiles": [
     "pipeline.yaml",
     "flow.yaml",

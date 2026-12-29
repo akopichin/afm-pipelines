@@ -13,7 +13,7 @@ const afm=process.env.AFM_BIN||'afm';
 // tests need no network and check the packs together with the pipelines. AFM drops GIT_* variables: use HOME.
 const home=fs.mkdtempSync(path.join(os.tmpdir(),'pipelines-home-'));
 // dev-spec and dev-spec-split stay on the previous packs.
-const stagesTag='stages-v1.2.1',previousTag='stages-v1.1.0',stagesURL='https://github.com/akopichin/afm-pipelines.git';
+const stagesTag='stages-v1.2.2',previousTag='stages-v1.1.0',stagesURL='https://github.com/akopichin/afm-pipelines.git';
 const commitAll=repo=>{for(const args of [['init','-q'],['add','.'],['-c','user.name=Test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','-qm','Fixture']])execFileSync('git',['-C',repo,...args]);};
 {
   const repo=path.join(home,'stages-repo');fs.cpSync(path.join(root,'stages'),path.join(repo,'stages'),{recursive:true});
