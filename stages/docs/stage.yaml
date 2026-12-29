@@ -1,7 +1,7 @@
 schema_version: 2
 kind: stage
 name: docs
-version: 1.0.0
+version: 1.0.1
 description: Applies an approved delta to the project specs by requirement ID, runs the brief's checks and commits code and specs together. Never pushes. Needs git and python3.
 resources:
 - contracts

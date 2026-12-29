@@ -15,6 +15,8 @@ import re
 import subprocess
 import sys
 
+# afm checks the hash of its package cache: a __pycache__ written there blocks the next run.
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from check_spec import ENTRY, ID  # noqa: E402
 
