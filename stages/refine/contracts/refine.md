@@ -7,6 +7,8 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
 1. Read AGENTS.md/CLAUDE.md, the specs index (`specs/README.md`) and the specs of the
    domains the task touches, then the code they point to. Prefer reading to asking:
    never ask what the code or specs already answer.
+   For a bug, find every caller of the broken code and every copy of it. If the same cause gives a wrong result
+   there too, the delta covers those places as well; name them to the user as part of the scope.
 2. Ask the user ONE question at a time with `afm stage ask`, then `afm stage wait-answer`
    (allow at least 120 seconds for the command; repeat after exit 75). For each
    question give your recommended answer as the first option and say why.

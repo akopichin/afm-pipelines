@@ -9,6 +9,8 @@
   test style and helpers.
 - Simplest solution first: remove code over adding, modify over creating, constant over
   variable. No new layers, interfaces or options "for the future".
+- Simple never means dropping validation of input from outside, error handling that prevents lost or wrong
+  data, or access checks. Code you move or merge keeps all of them.
 - Comments: at most 2 lines, explain why, not what. No task numbers or history.
 - Run the checks of your unit and fix failures. Reply to the request with the changed
   files, the red-to-green evidence and the check result; an acknowledgement alone is not a reply.

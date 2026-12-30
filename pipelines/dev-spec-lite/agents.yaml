@@ -102,7 +102,7 @@ collaboration:
       title: Reliability
       command: dev-spec-lite-reviewer-reliability
       delegate: false
-      instructions: "Read the review contract named in your request. Perspective: concurrency, atomic state transitions, retries, timeouts, cancellation, shutdown and resource cleanup. Read-only; return one final result."
+      instructions: "Read the review contract named in your request. Perspective: concurrency, atomic state transitions, retries, timeouts, cancellation, shutdown, resource cleanup and the expected load. Read-only; return one final result."
     dev-spec-lite-reviewer-tests:
       title: Tests
       command: dev-spec-lite-reviewer-tests

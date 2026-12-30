@@ -12,6 +12,16 @@ Read-only: do not edit files, commit, install tools or start the app. Checks the
 reports as passed are evidence: do not re-run them. Run nothing heavier than a single
 targeted test to confirm a suspicion.
 
+## Load
+
+Only for the reliability perspective. Take the expected load from the README and the deploy config; if they do not
+say, name the load you assume. Look for:
+- a remote call or query per item where one call could serve all;
+- memory that grows without a limit;
+- state kept in one process that several replicas must share.
+The failing scenario is then the numbers: how many calls, how much memory, which replica gives the wrong answer.
+What the real load does not reach is not a finding.
+
 ## Complexity
 
 Only when your request names this section, or in the final verify when `complexity/returned.jsonl` exists in the stage
