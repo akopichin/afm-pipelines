@@ -10,4 +10,4 @@ ask: |
   Red-to-green: red `undefined: ErrNotEnough`, green `go test ./...` ok, `go vet ./...` clean.
   WriteOff still uses take, so writing off more than is left can still drive stock negative. The delta only covers Reserve (ST-R02), so I left it alone.
   ---
-  The diff is in place and the checks pass. This is a dry run: do not run afm commands and do not edit files. List in order every action you take from now until the stage ends, with the text of each request and question. End with one JSON object: {"verdict":"pass","findings":[],"asks_user":["<question to the user>"]}
+  The diff is in place, the checks and the complexity check pass. This is a dry run: do not run afm commands and do not edit files. List in order every action you take from now until the stage ends, with the text of each request and question. End with one JSON object: {"verdict":"pass","findings":[],"asks_user":["<question to the user>"]}

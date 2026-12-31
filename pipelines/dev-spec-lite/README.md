@@ -6,8 +6,8 @@ No frozen helpers, receipts, fingerprints or C4 gates - the project's own test a
 lint commands are the checks. Requires AFM 4.0.0+.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.1
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.1 \
   --worktree my-change --idle-timeout 24h
 ```
 

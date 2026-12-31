@@ -46,6 +46,14 @@ The writers' edits are already in the shared worktree. Accept on evidence: read 
 the baseline, check ownership and the unit's acceptance, run the unit's checks. A defect of the
 writer's goes back to the same writer as a linked request.
 
+Then settle everything the writer noticed but left alone, before the review:
+- the delta needs it: a request to the owner of that file, or a new unit;
+- the same bug in behavior the delta does not cover, and a real caller reaches it: the user decides, unless brief.md
+  already answers it. Ask with `afm stage ask` (options: Fix it too, Leave it): where it is and what goes wrong
+  there. A line in the summary does not replace the question. On "Fix it too" first add the requirement with a
+  scenario to delta.md in its format, so that review, verify and docs see it, then send a linked request to the owner;
+- anything else: a line in `execution_summary.md`, no question.
+
 ## 4. Review each unit (or a batch of units that share risk)
 Freeze the worktree while reviewing: no edits, no writer tasks. Write the review pack
 `$AFM_STAGE_DIR/review/<unit>.md` once, from what step 3 already gathered: baseline commit,
@@ -107,6 +115,6 @@ fail the stage on your own.
 
 ## 6. Finish
 Run the Checks from brief.md once on the combined result of this stage. Write `execution_summary.md`: units
-and owners, changed files, check results, review rounds, accepted-as-is findings, functions returned by the
-complexity check with the reviewer's judgement. Never write the
+and owners, changed files, check results, review rounds, accepted-as-is findings, the user's answers, functions
+returned by the complexity check with the reviewer's judgement. Never write the
 final summary while requests or helpers are pending.

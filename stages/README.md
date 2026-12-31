@@ -19,14 +19,14 @@ requires AFM 4.0.0+.
 stages:
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.3.0
+      ref: stages-v1.3.1
       path: stages/refine
     id: refine
     command: my-refiner
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.3.0
+      ref: stages-v1.3.1
       path: stages/implement
     id: implement
     depends_on: [refine]
