@@ -1,0 +1,3 @@
+# Brief
+Goal: the price of delivery depends on the weight.
+Checks: go test ./... ; go vet ./...

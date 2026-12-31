@@ -1,8 +1,8 @@
 schema_version: 2
 kind: stage
 name: merge
-version: 1.1.0
-description: Asks the user and merges the run's branch into the base branch of the local checkout. Never pushes. Shows first what a reviewer never accepted. Needs git and python3.
+version: 1.2.0
+description: Asks the user and merges the run's branch into the base branch of the local checkout. Never pushes. Shows first what a reviewer never accepted and what was not verified. Needs git and python3.
 resources:
 - scripts
 params:
@@ -19,6 +19,11 @@ stage:
     any, read the reports and begin the question with them: the stage, what the reviewer still objects to
     and what it can lead to, in plain words, and what the code does now. Do not judge who is right and do
     not fix it. If there are none, do not mention this check.
+
+    Then read the section `Not verified` of `execution_summary.md` in the sibling stage directories; if there is an
+    `integrate` stage, its section alone. Unless it is missing or `none`, put it into the question too, in plain
+    words and at most five short lines: what nobody has seen working and how to check it by hand. Do not check it
+    yourself. If there is nothing, do not mention it.
 
     Ask the user with afm stage ask whether to merge this branch into the base branch
     (options: Merge, Leave as is). On Merge, run the merge in the main checkout of the

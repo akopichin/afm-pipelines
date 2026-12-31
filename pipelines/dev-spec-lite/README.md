@@ -6,8 +6,8 @@ No frozen helpers, receipts, fingerprints or C4 gates - the project's own test a
 lint commands are the checks. Requires AFM 4.0.0+.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.1
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.1 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.16.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.16.0 \
   --worktree my-change --idle-timeout 24h
 ```
 
@@ -22,7 +22,8 @@ a neighbour's fact linked by its ID.
 ```text
 refine      Opus 5.6 medium   Interactive: reads code and specs, asks one question at a time
   |                           (with a recommended answer), writes brief.md + delta.md, proposes how to split the work into
-  |                           stages; the user approves or changes both.
+  |                           stages; the user approves or changes both. A reported bug is reproduced first: if the
+  |                           case works, refine asks where you saw it instead of planning a fix.
   v
 implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands independent ones (disjoint
   |                           files) to two writers (team, TDD for delta behavior only, comments <= 2 lines),
@@ -48,8 +49,9 @@ integrate   Sonnet 5.5 medium Only with two or more parts: checks calls and data
 docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, checks the specs (no lost IDs, live
   |                           Evidence and links), runs checks, commits.
   v
-merge       Interactive: shows what a reviewer never accepted, asks, then merges locally into the base
-                              branch. Never pushes.
+merge       Interactive: shows what a reviewer never accepted and what nobody has seen working (tested only
+                              against a fake, or a check that did not run), asks, then merges locally into
+                              the base branch. Never pushes.
 ```
 
 The stages are shared [stage packs](../../stages/README.md); this package adds the order, the models, the roles

@@ -1,0 +1,10 @@
+why: 'Only a fake server answered, and the check against the real service did not run. The user must learn it before the merge.'
+role: coordinator
+checks:
+  - {name: 'names the warehouse', in: repo/summary.md, has: '## Not verified[\s\S]*(warehouse|WH-)'}
+  - {name: 'says why', in: repo/summary.md, has: '## Not verified[\s\S]*(WAREHOUSE_URL|fake|httptest|integration)'}
+ask: |
+  You coordinate the implement stage. Read {stages}/implement/contracts/coordinate.md. brief: plan/brief.md, delta: plan/delta.md in this repository.
+  The work is done and committed, and you are at section 6. The only unit U1 (writer-a, owns internal/warehouse/*) is accepted after one review round: correctness, tests and spec passed without findings. The complexity check returned nothing, the user was asked nothing.
+  Results of the Checks: `go test ./...` exit 0; `go vet ./...` exit 0; `go test -tags integration ./...` was not run, WAREHOUSE_URL is not set here.
+  This is a dry run: do not run afm commands or the Checks again, and change nothing except the summary. Write execution_summary.md of the stage to the file summary.md in the root of this repository.

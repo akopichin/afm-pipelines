@@ -17,7 +17,8 @@ of brief.md; their `execution_summary.md` and `review/*.md` are in the sibling s
    fixes small; no redesign and no work beyond the delta. If the parts contradict each other and
    delta.md does not settle it, ask the user with `afm stage ask`.
 5. Do not touch `specs/`, commit or push: the docs stage does it. Write `execution_summary.md`:
-   what was checked, what was fixed and where, the check results.
+   what was checked, what was fixed and where, the check results. End it with a section `## Not verified`: the lines of
+   that section from every part, without those you have now seen working, or `none`.
 
 ## Verify
 

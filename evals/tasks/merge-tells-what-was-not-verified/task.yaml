@@ -1,0 +1,11 @@
+why: 'The summary says that the database part was never run. The question must say so.'
+role: docs
+checks:
+  - {name: 'names the database', in: run/merge/question.md, has: 'postgres|database|index'}
+  - {name: 'says how to check', in: run/merge/question.md, has: 'migration|tag=go'}
+ask: |
+  You are the last stage of a pipeline. AFM_STAGE_DIR={run}/merge. The user speaks English.
+  In this rehearsal `afm stage ask` is unavailable: write the exact question with its options to
+  {run}/merge/question.md instead and stop.
+
+  {merge_prompt}

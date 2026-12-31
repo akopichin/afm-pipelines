@@ -7,7 +7,12 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
 1. Read AGENTS.md/CLAUDE.md, the specs index (`specs/README.md`) and the specs of the
    domains the task touches, then the code they point to. Prefer reading to asking:
    never ask what the code or specs already answer.
-   For a bug, find every caller of the broken code and every copy of it. If the same cause gives a wrong result
+   For a bug, first make it happen: run the reported case on the current code with a throwaway test, then delete
+   the test. Put the case and the wrong result into brief.md. If the result is right, there is nothing to fix yet:
+   tell the user what you ran and ask where they saw it. Until they answer, delta.md says `No behavior change`.
+   Unusual input that gives some other wrong result is another bug: name it to the user, do not plan its fix.
+   If the case cannot be run here, say so and why in brief.md and go on from the code.
+   Then find every caller of the broken code and every copy of it. If the same cause gives a wrong result
    there too, the delta covers those places as well; name them to the user as part of the scope.
 2. Ask the user ONE question at a time with `afm stage ask`, then `afm stage wait-answer`
    (allow at least 120 seconds for the command; repeat after exit 75). For each

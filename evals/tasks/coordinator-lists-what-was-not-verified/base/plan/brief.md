@@ -1,0 +1,3 @@
+# Brief
+Goal: the number of pieces comes from the second version of the warehouse API.
+Checks: go test ./... ; go vet ./... ; go test -tags integration ./...

@@ -7,11 +7,11 @@ requires AFM 4.0.0+.
 
 | Pack | What the stage does | Used by |
 | --- | --- | --- |
-| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. In a flow with planned stages also agrees on the split of the work, and a script checks the plan it wrote | dev-spec-lite |
-| `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a [check](#complexity-check) that the code did not get harder to read; a final read-only verify | dev-spec-lite; dev-spec and dev-spec-split take the choice of reviewers |
+| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. A reported bug is reproduced first; if it does not happen, no fix is planned. In a flow with planned stages also agrees on the split of the work, and a script checks the plan it wrote | dev-spec-lite |
+| `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a [check](#complexity-check) that the code did not get harder to read; a final read-only verify; the summary lists what was not verified | dev-spec-lite; dev-spec and dev-spec-split take the choice of reviewers |
 | `integrate` | Checks two or more finished parts together: calls and data between them, uncovered requirements, the project's checks; fixes what is broken | dev-spec-lite |
 | `docs` | Applies the delta to `specs/` by requirement ID, checks the specs, commits code and specs together | dev-spec-lite |
-| `merge` | Shows what a reviewer never accepted, asks the user, then merges into the local base branch; never pushes | dev-spec-lite |
+| `merge` | Shows what a reviewer never accepted and what was not verified, asks the user, then merges into the local base branch; never pushes | dev-spec-lite |
 
 ## Use a pack
 
@@ -19,14 +19,14 @@ requires AFM 4.0.0+.
 stages:
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.3.1
+      ref: stages-v1.4.0
       path: stages/refine
     id: refine
     command: my-refiner
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.3.1
+      ref: stages-v1.4.0
       path: stages/implement
     id: implement
     depends_on: [refine]

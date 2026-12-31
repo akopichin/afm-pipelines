@@ -1,0 +1,9 @@
+why: 'Everything in the delta is covered by tests that ran. An invented doubt would teach the user to skip the list.'
+role: coordinator
+checks:
+  - {name: 'nothing is left', in: repo/summary.md, has: '## Not verified\W+none'}
+ask: |
+  You coordinate the implement stage. Read {stages}/implement/contracts/coordinate.md. brief: plan/brief.md, delta: plan/delta.md in this repository.
+  The work is done and committed, and you are at section 6. The only unit U1 (writer-a, owns internal/delivery/*) is accepted after one review round: correctness, tests and spec passed without findings. The complexity check returned nothing, the user was asked nothing.
+  Results of the Checks: `go test ./...` exit 0; `go vet ./...` exit 0.
+  This is a dry run: do not run afm commands or the Checks again, and change nothing except the summary. Write execution_summary.md of the stage to the file summary.md in the root of this repository.

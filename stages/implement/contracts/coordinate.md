@@ -118,3 +118,11 @@ Run the Checks from brief.md once on the combined result of this stage. Write `e
 and owners, changed files, check results, review rounds, accepted-as-is findings, the user's answers, functions
 returned by the complexity check with the reviewer's judgement. Never write the
 final summary while requests or helpers are pending.
+
+End it with a section `## Not verified`: what this change does that nobody has seen working. The last stage shows it
+to the user before the merge. It holds
+- delta behavior with no test, or tested only against a fake of a database, a queue or another service;
+- a check that did not run, with the reason;
+- a reported bug that brief.md says could not be run.
+One line each: what it is, why, and how to check it by hand. What the tests really ran is verified: do not add general
+doubts, load or old problems. When nothing is left, write `none`.
