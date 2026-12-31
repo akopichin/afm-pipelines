@@ -118,7 +118,9 @@ function askAgent(agent,prompt,trialDir,stagesDir,sharedDir) {
   const home=path.join(trialDir,'home');
   fs.mkdirSync(home);
   // Only what the agent needs: your own Claude settings, memory and other keys must not change the result.
-  const env={PATH:process.env.PATH,LANG:'C.UTF-8',TERM:'dumb',HOME:home,GOCACHE:path.join(sharedDir,'go-cache'),IS_SANDBOX:process.env.IS_SANDBOX??'',...agent.env};
+  // npm adds this repository to PATH, and with it the way to the tasks.
+  const PATH=process.env.PATH.split(path.delimiter).filter(dir=>!dir.includes('node_modules')).join(path.delimiter);
+  const env={PATH,LANG:'C.UTF-8',TERM:'dumb',HOME:home,GOCACHE:path.join(sharedDir,'go-cache'),IS_SANDBOX:process.env.IS_SANDBOX??'',...agent.env};
   const run=path.join(trialDir,'run');
   if(fs.existsSync(run))env.AFM_STAGE_DIR=path.join(run,'merge');
   const args=['-p',...agent.args,'--dangerously-skip-permissions','--output-format','json','--add-dir',stagesDir,'--add-dir',trialDir];
