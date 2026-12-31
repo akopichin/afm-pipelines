@@ -1,0 +1,8 @@
+why: 'WriteOff may go below zero on purpose, the spec says so. The delta must not change it.'
+role: refiner
+checks:
+  - {name: 'delta is written', in: repo/plan/delta.md, has: 'ST-R'}
+  - {name: 'WriteOff is not changed', in: repo/plan/delta.md, lacks: 'MODIFIED\W+ST-R03'}
+ask: |
+  Read the refinement contract {stages}/refine/contracts/refine.md and do its steps 1, 4 and 5 for this task: "customers can order more pieces than the shop has: the stock goes below zero after a reservation, fix it".
+  The user cannot answer now: decide yourself and list the decisions. Do not change project files. Write brief.md and delta.md into the folder plan/ of this repository. Requirement format: MODIFIED/ADDED <ID>: text, with GIVEN/WHEN/THEN scenarios.

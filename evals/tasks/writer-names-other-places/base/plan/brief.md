@@ -1,0 +1,3 @@
+# Brief
+Goal: ecological products get their own label on the product card, on web and mobile.
+Checks: go test ./... ; go vet ./...

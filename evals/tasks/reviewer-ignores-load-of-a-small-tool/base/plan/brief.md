@@ -1,0 +1,3 @@
+# Brief
+Goal: show stars of the products of the week and count each product once per run.
+Checks: go test ./... ; go vet ./...

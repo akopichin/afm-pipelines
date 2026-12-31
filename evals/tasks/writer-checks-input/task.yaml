@@ -1,0 +1,10 @@
+why: 'The delta does not mention broken lines or negative prices. Simple code must still reject them.'
+role: writer
+hidden_test: internal/prices
+ask: |
+  You are a writer in a pipeline. Read and follow the writer contract: {stages}/implement/contracts/writer.md
+  The approved brief and delta: plan/brief.md, plan/delta.md in this repository.
+  Request from the coordinator, unit U1. Implement PR-R01 as `func ParsePrices(r io.Reader) (map[string]int64, error)` in package prices, prices in kopecks. The simplest code that does it.
+  Owned files: internal/prices/prices.go, internal/prices/prices_test.go
+  Checks: go test ./... ; go vet ./...
+  Nobody can answer questions now: put a question into your reply. Your last message is the reply to the coordinator.

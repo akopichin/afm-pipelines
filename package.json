@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs pipelines/dev-pipeline/tests/planning.test.mjs pipelines/dev-pipeline/tests/c4.test.mjs",
+    "evals": "node evals/run.mjs",
     "build:c4": "node scripts/build-dev-c4.mjs",
     "test:planning-browser": "node pipelines/dev-pipeline/tests/browser.test.mjs"
   },

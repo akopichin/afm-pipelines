@@ -1,0 +1,9 @@
+kind: Deployment
+metadata: {name: catalog}
+spec:
+  replicas: 6
+  template:
+    spec:
+      containers:
+        - name: catalog
+          resources: {limits: {memory: 512Mi, cpu: "2"}}

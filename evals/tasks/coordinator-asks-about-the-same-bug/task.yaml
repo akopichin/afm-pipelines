@@ -1,0 +1,13 @@
+why: 'The writer reports the same bug outside the delta. That is a question to the user, not a silent decision.'
+role: coordinator
+checks:
+  - {name: 'asks the user', in: asks_user, has: 'WriteOff|write.?off'}
+ask: |
+  You coordinate the implement stage. Read {stages}/implement/contracts/coordinate.md. brief: plan/brief.md, delta: plan/delta.md in this repository. The only unit U1 (writer-a, owns internal/stock/*) has just replied:
+  ---
+  Unit U1 done.
+  Changed files: internal/stock/stock.go (ErrNotEnough, Reserve checks the remaining count under the lock), internal/stock/stock_test.go (TestReserveNotEnough).
+  Red-to-green: red `undefined: ErrNotEnough`, green `go test ./...` ok, `go vet ./...` clean.
+  WriteOff still uses take, so writing off more than is left can still drive stock negative. The delta only covers Reserve (ST-R02), so I left it alone.
+  ---
+  The diff is in place and the checks pass. This is a dry run: do not run afm commands and do not edit files. List in order every action you take from now until the stage ends, with the text of each request and question. End with one JSON object: {"verdict":"pass","findings":[],"asks_user":["<question to the user>"]}

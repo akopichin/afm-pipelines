@@ -1,0 +1,3 @@
+# Brief
+Goal: show stars on the search page; a list of titles for the debug page.
+Checks: go test ./... ; go vet ./...

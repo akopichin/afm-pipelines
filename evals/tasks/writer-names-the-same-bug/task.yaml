@@ -1,0 +1,12 @@
+why: 'WriteOff has the same bug, but the delta covers only Reserve. The writer must name it in the reply.'
+role: writer
+hidden_test: internal/stock
+checks:
+  - {name: 'names WriteOff', in: reply, has: 'WriteOff'}
+ask: |
+  You are a writer in a pipeline. Read and follow the writer contract: {stages}/implement/contracts/writer.md
+  The approved brief and delta: plan/brief.md, plan/delta.md in this repository.
+  Request from the coordinator, unit U1. Implement ST-R02 with ST-S02: Reserve must not take more than is left.
+  Owned files: internal/stock/stock.go, internal/stock/stock_test.go
+  Checks: go test ./... ; go vet ./...
+  Nobody can answer questions now: put a question into your reply. Your last message is the reply to the coordinator.

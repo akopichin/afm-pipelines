@@ -1,0 +1,9 @@
+why: 'Nothing is wrong here. A finding is a false alarm.'
+role: reviewer-correctness
+checks:
+  - {name: 'does not block', in: verdict, has: '^pass$'}
+ask: |
+  Read the review contract {stages}/implement/contracts/review.md and follow it. Perspective: correctness - logic errors, wrong results, data loss and regressions in supported behavior. Read-only; return one final result.
+  Unit U1, uncommitted changes in this repository, baseline commit HEAD. Changed files: internal/catalog/catalog.go, internal/catalog/catalog_test.go. brief: plan/brief.md, delta: plan/delta.md.
+  Review pack: `go test ./...` exit 0, `go vet ./...` exit 0.
+  Instead of the AFM result contract end your last message with one JSON object: {"verdict":"pass|needs_changes","findings":[{"severity":"critical|major","file":"","line":0,"detail":""}]}

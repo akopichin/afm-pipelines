@@ -17,8 +17,8 @@ assembles recipes/profiles in memory without editing your configuration.
 | [dev-pipeline](pipelines/dev-pipeline/README.md) | Deprecated, use [dev-spec](pipelines/dev-spec/README.md). Plan, implement, review, exercise, document and commit a project change. |
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.15.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.15.0 \
   --worktree my-change --pipeline-options ./pipeline-options.yaml
 ```
 
@@ -56,6 +56,9 @@ npm ci
 npm test
 npm run test:browser
 ```
+
+[Evals](evals/README.md) check the rules of the shared stages on real models. Run them before and after you
+change a contract or a model; they call a model, so `npm test` and CI do not run them.
 
 `AFM_BIN` selects the executable for integration checks. Rebuild bundled C4
 assets with `npm run build:c4`. Keep packages self-contained apart from the shared stage packs, include third-party

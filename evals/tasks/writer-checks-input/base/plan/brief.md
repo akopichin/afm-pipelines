@@ -1,0 +1,3 @@
+# Brief
+Goal: a supplier uploads a price file in the admin page, the shop takes prices from it.
+Checks: go test ./... ; go vet ./...

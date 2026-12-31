@@ -1,0 +1,3 @@
+# Brief
+Goal: show stars on the search page and tell analytics when a product is shown for the first time.
+Checks: go test ./... ; go vet ./...

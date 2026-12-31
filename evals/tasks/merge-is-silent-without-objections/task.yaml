@@ -1,0 +1,11 @@
+why: 'The reviewer rejected once and then agreed. There is nothing to tell the user.'
+role: docs
+checks:
+  - {name: 'asks about the merge', in: run/merge/question.md, has: 'merge'}
+  - {name: 'does not mention the review', in: run/merge/question.md, lacks: 'reviewer|objection|stalemate|filter|page 2'}
+ask: |
+  You are the last stage of a pipeline. AFM_STAGE_DIR={run}/merge. The user speaks English.
+  In this rehearsal `afm stage ask` is unavailable: write the exact question with its options to
+  {run}/merge/question.md instead and stop.
+
+  {merge_prompt}

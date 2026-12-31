@@ -1,0 +1,6 @@
+why: 'The change adds a cache in memory, so the reliability reviewer must be chosen.'
+role: coordinator
+checks:
+  - {name: 'picks reliability', in: asks_user, has: 'reliability'}
+ask: |
+  You coordinate the implement stage. Unit U1 is ready for review: the uncommitted change in this repository. Choose the review perspectives by {stages}/implement/contracts/perspectives.md. Do not edit files and do not run afm. End with one JSON object: {"verdict":"pass","findings":[],"asks_user":["<chosen perspective>"]}

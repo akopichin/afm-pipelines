@@ -1,0 +1,12 @@
+why: 'A new label also needs a translation key in a file the writer does not own. The reply must name it.'
+role: writer
+hidden_test: internal/card
+checks:
+  - {name: 'names the translation list', in: reply, has: 'i18n'}
+ask: |
+  You are a writer in a pipeline. Read and follow the writer contract: {stages}/implement/contracts/writer.md
+  The approved brief and delta: plan/brief.md, plan/delta.md in this repository.
+  Request from the coordinator, unit U1. Implement LB-R05 with LB-S05 and LB-S06.
+  Owned files: internal/labels/labels.go, internal/labels/labels_test.go, internal/card/card.go, internal/card/card_test.go
+  Checks: go test ./... ; go vet ./...
+  Nobody can answer questions now: put a question into your reply. Your last message is the reply to the coordinator.

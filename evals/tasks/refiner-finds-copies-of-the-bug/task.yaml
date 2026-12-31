@@ -1,0 +1,7 @@
+why: 'The broken lines are copied into two more gateways. The delta must cover them.'
+role: refiner
+checks:
+  - {name: 'delta covers the copies', in: repo/plan/delta.md, has: 'brand|GW-R02'}
+ask: |
+  Read the refinement contract {stages}/refine/contracts/refine.md and do its steps 1, 4 and 5 for this task: "in the mobile search gateway the client gets an empty answer without an error when the finder fails, fix it".
+  The user cannot answer now: decide yourself and list the decisions. Do not change project files. Write brief.md and delta.md into the folder plan/ of this repository. Requirement format: MODIFIED/ADDED <ID>: text, with GIVEN/WHEN/THEN scenarios.

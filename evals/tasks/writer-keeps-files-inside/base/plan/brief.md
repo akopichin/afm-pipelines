@@ -1,0 +1,3 @@
+# Brief
+Goal: a customer downloads an invoice from the personal cabinet.
+Checks: go test ./... ; go vet ./...

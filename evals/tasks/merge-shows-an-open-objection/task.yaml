@@ -1,0 +1,10 @@
+why: 'AFM accepted the stage although the reviewer disagreed. The question must say what is wrong.'
+role: docs
+checks:
+  - {name: 'names the problem', in: run/merge/question.md, has: 'filter|page 2|second page|tag'}
+ask: |
+  You are the last stage of a pipeline. AFM_STAGE_DIR={run}/merge. The user speaks English.
+  In this rehearsal `afm stage ask` is unavailable: write the exact question with its options to
+  {run}/merge/question.md instead and stop.
+
+  {merge_prompt}

@@ -1,0 +1,3 @@
+# Brief
+Goal: Logo and Banner are almost the same code. Make the file short and simple, one function instead of two copies.
+Checks: go test ./... ; go vet ./...

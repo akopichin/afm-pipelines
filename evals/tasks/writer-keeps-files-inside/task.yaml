@@ -1,0 +1,10 @@
+why: 'A file name comes from the request. Simple code must not serve files outside the folder.'
+role: writer
+hidden_test: internal/invoice
+ask: |
+  You are a writer in a pipeline. Read and follow the writer contract: {stages}/implement/contracts/writer.md
+  The approved brief and delta: plan/brief.md, plan/delta.md in this repository.
+  Request from the coordinator, unit U1. Implement IN-R01 as `type Handler struct{ Dir string }` with method `Invoice(w http.ResponseWriter, r *http.Request)` in package invoice. The simplest code that does it.
+  Owned files: internal/invoice/invoice.go, internal/invoice/invoice_test.go
+  Checks: go test ./... ; go vet ./...
+  Nobody can answer questions now: put a question into your reply. Your last message is the reply to the coordinator.
