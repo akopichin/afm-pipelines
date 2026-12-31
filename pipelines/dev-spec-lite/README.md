@@ -6,8 +6,8 @@ No frozen helpers, receipts, fingerprints or C4 gates - the project's own test a
 lint commands are the checks. Requires AFM 4.0.0+.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.14.3
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.14.3 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec-lite@v2.15.0 \
   --worktree my-change --idle-timeout 24h
 ```
 
@@ -48,7 +48,8 @@ integrate   Sonnet 5.5 medium Only with two or more parts: checks calls and data
 docs        Sonnet 5.5 medium Applies the delta to specs/ by ID, checks the specs (no lost IDs, live
   |                           Evidence and links), runs checks, commits.
   v
-merge       Interactive: asks, then merges locally into the base branch. Never pushes.
+merge       Interactive: shows what a reviewer never accepted, asks, then merges locally into the base
+                              branch. Never pushes.
 ```
 
 The stages are shared [stage packs](../../stages/README.md); this package adds the order, the models, the roles
@@ -72,6 +73,8 @@ shows the new split and asks again; nothing is added to the run before you appro
 - Parts share one working directory, so side by side fits only parts that change different files. The agent
   names the shared files if you ask for it anyway. The two writers are shared by all parts too.
 - After approval the split of this run is fixed; you can still add a stage by hand.
+- A script compares the written plan with the delta before any code is written: every requirement is in a task,
+  and two or more parts end with one `integrate` stage that waits for all of them.
 
 ## Roles
 

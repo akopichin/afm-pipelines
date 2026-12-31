@@ -57,7 +57,7 @@ After approval copy the approved split into a `Split` section of brief.md and wr
 the `<stage_plan>` block describes, exactly as approved: one `implement` stage per part, with
 `depends_on` for every "after". With two or more parts add one last `integrate` stage that depends
 on all of them. A stage sees brief.md and delta.md but not your dialog, so its `task` says:
-- the part's name and result, and its requirement and scenario IDs from delta.md;
+- the part's name and result, and its requirement and scenario IDs from delta.md, each written in full;
 - its files, and which files belong to the other parts;
 - what it takes from the parts before it and what it must leave for the parts after it.
 Together the parts cover every requirement of delta.md, each in exactly one part. What can be checked

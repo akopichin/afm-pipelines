@@ -1,8 +1,10 @@
 schema_version: 2
 kind: stage
 name: merge
-version: 1.0.0
-description: Asks the user and merges the run's branch into the base branch of the local checkout. Never pushes. Needs git.
+version: 1.1.0
+description: Asks the user and merges the run's branch into the base branch of the local checkout. Never pushes. Shows first what a reviewer never accepted. Needs git and python3.
+resources:
+- scripts
 params:
   base_branch: {default: "the Base branch from brief.md of the sibling stage directory refine/ (next to $AFM_STAGE_DIR)"}
 stage:
@@ -12,6 +14,12 @@ stage:
   browser: false
   prompt: |
     Base branch: ${params.base_branch}.
+    First run `python3 -B "${pack.dir}/scripts/open_objections.py" "$AFM_STAGE_DIR"`. It prints the stages
+    AFM accepted because their author changed nothing twice, not because the reviewer agreed. If there are
+    any, read the reports and begin the question with them: the stage, what the reviewer still objects to
+    and what it can lead to, in plain words, and what the code does now. Do not judge who is right and do
+    not fix it. If there are none, do not mention this check.
+
     Ask the user with afm stage ask whether to merge this branch into the base branch
     (options: Merge, Leave as is). On Merge, run the merge in the main checkout of the
     repository (find it with `git worktree list`), fast-forward only when possible,

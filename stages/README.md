@@ -7,11 +7,11 @@ requires AFM 4.0.0+.
 
 | Pack | What the stage does | Used by |
 | --- | --- | --- |
-| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. In a flow with planned stages also agrees on the split of the work | dev-spec-lite |
+| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. In a flow with planned stages also agrees on the split of the work, and a script checks the plan it wrote | dev-spec-lite |
 | `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a [check](#complexity-check) that the code did not get harder to read; a final read-only verify | dev-spec-lite; dev-spec and dev-spec-split take the choice of reviewers |
 | `integrate` | Checks two or more finished parts together: calls and data between them, uncovered requirements, the project's checks; fixes what is broken | dev-spec-lite |
 | `docs` | Applies the delta to `specs/` by requirement ID, checks the specs, commits code and specs together | dev-spec-lite |
-| `merge` | Asks the user, then merges into the local base branch; never pushes | dev-spec-lite |
+| `merge` | Shows what a reviewer never accepted, asks the user, then merges into the local base branch; never pushes | dev-spec-lite |
 
 ## Use a pack
 
@@ -19,14 +19,14 @@ requires AFM 4.0.0+.
 stages:
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.2.3
+      ref: stages-v1.3.0
       path: stages/refine
     id: refine
     command: my-refiner
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.2.3
+      ref: stages-v1.3.0
       path: stages/implement
     id: implement
     depends_on: [refine]
@@ -82,6 +82,10 @@ stage directory under `complexity/`.
 With [planned stages](https://github.com/akopichin/afm/blob/main/docs/planned-stages.md) `refine` proposes how to
 divide the work, in order or side by side, and adds the stages the user approved. It does so when an insertion
 point reads its plan file; otherwise it only writes the brief and the delta.
+
+Before the stage ends, a script compares the plan with `delta.md` and returns it to the agent when there is no
+`implement` stage, a part has no task, a requirement is in no task, or two or more parts are not followed by one
+`integrate` stage that waits for all of them.
 
 ```yaml
 templates:
