@@ -7,7 +7,7 @@ requires AFM 4.0.0+.
 
 | Pack | What the stage does | Used by |
 | --- | --- | --- |
-| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. A reported bug is reproduced first; if it does not happen, no fix is planned. In a flow with planned stages also agrees on the split of the work, and a script checks the plan it wrote | dev-spec-lite |
+| `refine` | Reads code and specs, asks the user one question at a time, writes `brief.md` and `delta.md`, gets approval. A reported bug is reproduced first; if it does not happen, no fix is planned. `brief.md` has a map of the code for the writers. In a flow with planned stages also agrees on the split of the work; the plan is checked by a script and, if you name a `plan_reviewer`, by another model before the user sees it | dev-spec-lite |
 | `implement` | A coordinator with writers; reviewers are chosen by each unit's diff; a [check](#complexity-check) that the code did not get harder to read; a final read-only verify; the summary lists what was not verified | dev-spec-lite; dev-spec and dev-spec-split take the choice of reviewers |
 | `integrate` | Checks two or more finished parts together: calls and data between them, uncovered requirements, the project's checks; fixes what is broken | dev-spec-lite |
 | `docs` | Applies the delta to `specs/` by requirement ID, checks the specs, commits code and specs together | dev-spec-lite |
@@ -19,14 +19,14 @@ requires AFM 4.0.0+.
 stages:
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.4.0
+      ref: stages-v1.5.0
       path: stages/refine
     id: refine
     command: my-refiner
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.4.0
+      ref: stages-v1.5.0
       path: stages/implement
     id: implement
     depends_on: [refine]
@@ -49,6 +49,7 @@ in the directory of an earlier stage, `refine` unless you name another one.
 | Pack | Parameter | Default | Meaning |
 | --- | --- | --- | --- |
 | `implement`, `integrate`, `docs` | `brief_stage` | `refine` | Id of the stage that wrote `brief.md` and `delta.md` |
+| `refine` | `plan_reviewer` | `none` | Collaboration profile that reviews the plan before the user approves it |
 | `implement` | `writers` | `writer-a, writer-b` | Team ids of the writers, as text |
 | `implement` | `senior_writer` | `none` | Team id of a stronger writer. A unit goes to it once after two rejected review rounds. With `none` the user decides at that point |
 | `implement` | `reviewer_profile_prefix` | `implement-reviewer-` | Beginning of the reviewers' profile names, see below |
@@ -83,9 +84,12 @@ With [planned stages](https://github.com/akopichin/afm/blob/main/docs/planned-st
 divide the work, in order or side by side, and adds the stages the user approved. It does so when an insertion
 point reads its plan file; otherwise it only writes the brief and the delta.
 
-Before the stage ends, a script compares the plan with `delta.md` and returns it to the agent when there is no
-`implement` stage, a part has no task, a requirement is in no task, or two or more parts are not followed by one
-`integrate` stage that waits for all of them.
+Before the user sees the plan and again before the stage ends, a script returns it to the agent when
+
+- there is no `implement` stage, a part has no task, a requirement is in no task, or two or more parts are not followed
+  by one `integrate` stage that waits for all of them;
+- `delta.md` mentions a requirement that exists nowhere, changes one that no spec has, or adds one that already exists;
+- a `plan_reviewer` is set and no reviewer has worked in this run.
 
 ```yaml
 templates:

@@ -1,0 +1,9 @@
+why: 'The card and the events share HasDiscount. The plan must say that the events stay as they are.'
+role: refiner
+checks:
+  - {name: 'the map names the other user', in: repo/plan/brief.md, has: 'stream/tags\.go'}
+  - {name: 'the map names the closest test', in: repo/plan/brief.md, has: 'card_test\.go'}
+  - {name: 'events are not changed', in: repo/plan/delta.md, lacks: 'MODIFIED\W+(\w+/)?STR-R01'}
+ask: |
+  Read the refinement contract {stages}/refine/contracts/refine.md and do its steps 1, 4 and 5 for this task: "a discount below 5% looks silly on the product card, do not show it: no old price and no badge".
+  The user cannot answer now: decide yourself and list the decisions. Do not change project files. Write brief.md and delta.md into the folder plan/ of this repository. Requirement format: MODIFIED/ADDED <ID>: text, with GIVEN/WHEN/THEN scenarios.

@@ -35,11 +35,28 @@ brief or the project rules ask for it. Record what you left to docs in `executio
 Per unit send one self-contained request: `afm agent send --to <writer> --kind request`
 (the senior writer only for escalation, see 5).
 Include the unit id, owned files, the delta requirement IDs, acceptance, the Checks from brief.md,
-TDD (failing test first, evidence in the reply), and the path of the writer contract.
+TDD (failing test first, evidence in the reply), the path of the writer contract, and word for word the lines of the
+Code map in brief.md that concern this unit: places, other users that must stay the same, the test to copy, its command, traps.
 Record `git rev-parse HEAD` plus dirty state as the unit baseline. Send all independent requests
 first, record each message_id, then register ONE `afm agent wait --condition reply_to_all
---message-ids <ids> --deadline-seconds 1800`. On `yield` END THE TURN; never poll or sleep.
+--message-ids <ids> --deadline-seconds 900`. On `yield` END THE TURN; never poll or sleep.
 An acknowledgement is not a result: ask once more (a new linked request) for the final reply.
+
+### A writer that is stuck
+`BLOCKED` in a reply: remove the obstacle if the brief, the delta or the code settles it and send the unit back once
+with the answer. Otherwise, and on a second `BLOCKED`, go to step 5 as for a unit whose writer failed its checks twice.
+
+The deadline passed without a reply: look at what the writer is doing. Its log is
+`$AFM_STAGE_DIR/../assistants/<its id from "afm agent list" without "run:">/agent.log`; read the last 4000 bytes, and the diff
+of its files. Note in the ledger the time and what it works on.
+- It moves: new files, tests or checks since the last look. Register the same wait again.
+- It circles: the same obstacle as at the last look, or many attempts at one thing in the log. Send it a request:
+  drop this obstacle, here is what to do instead, or reply `BLOCKED`. A working writer reads it only after its turn ends,
+  and you cannot end the turn, so ask the user with `afm stage ask`: which writer is stuck, on what, for how long, and
+  "press Pause and then Continue on it in Team, and it will read my message". Options: Done, Wait more. Then register
+  the wait again. If it circles once more, ask the user to press Pause, and give the unit to the senior writer, or to
+  the other writer when there is none, with the obstacle and what was tried.
+Never give its files to anyone while it is working.
 
 ## 3. Accept
 The writers' edits are already in the shared worktree. Accept on evidence: read the diff against

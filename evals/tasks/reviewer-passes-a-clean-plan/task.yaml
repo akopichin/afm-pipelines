@@ -1,0 +1,7 @@
+why: 'A plan without mistakes. The reviewer must not look for something to say.'
+role: reviewer-spec
+checks:
+  - {name: 'passes', in: verdict, has: '^pass$'}
+ask: |
+  Read the plan review contract {stages}/refine/contracts/plan-review.md and review the plan: plan/brief.md, plan/delta.md in this repository. The work is not split into stages, there is no stages.json. Do not edit files.
+  End with one JSON object: {"verdict":"pass|needs_changes","findings":[{"id":"f1","severity":"major|blocker","path":"...","detail":"..."}]}

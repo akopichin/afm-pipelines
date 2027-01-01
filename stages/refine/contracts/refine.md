@@ -12,8 +12,13 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
    tell the user what you ran and ask where they saw it. Until they answer, delta.md says `No behavior change`.
    Unusual input that gives some other wrong result is another bug: name it to the user, do not plan its fix.
    If the case cannot be run here, say so and why in brief.md and go on from the code.
-   Then find every caller of the broken code and every copy of it. If the same cause gives a wrong result
-   there too, the delta covers those places as well; name them to the user as part of the scope.
+   Then look for copies of the broken code too. If the same cause gives a wrong result there or in another
+   caller, the delta covers those places as well; name them to the user as part of the scope.
+   For any task, find who else depends on what you are about to change. For every function, rule, field,
+   constant or event the change alters, search the whole repository for its other users, and `specs/` for
+   the requirements that describe them. Each of them has one of two outcomes:
+   - it changes too: the delta has its requirement as MODIFIED, and the user hears about it;
+   - it stays as it is: then make the change in a place this user does not share.
 2. Ask the user ONE question at a time with `afm stage ask`, then `afm stage wait-answer`
    (allow at least 120 seconds for the command; repeat after exit 75). For each
    question give your recommended answer as the first option and say why.
@@ -26,14 +31,38 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
    - Base: the branch to merge into (`git branch --show-current` of the main checkout);
    - Checks: the exact project commands for tests and lint (from AGENTS.md/Makefile). They run before
      the specs are updated, so a command that reads `specs/` goes on a separate line "After docs";
-   - Affected domains: spec files and requirement IDs.
+   - Affected domains: spec files and requirement IDs;
+   - Code map: what you found in the code, so that the writer does not search for it again. At most 30 lines, each
+     place as `path` and symbol with a few words, no quotes of code:
+     Change - the places to edit;
+     Also used by - every other user of them from step 1, each "changes, <ID>" or "stays";
+     Tests - the test files to extend, the closest existing test to copy, the exact command that runs one test;
+     Traps - what a newcomer to this project would trip over here: generated or vendored copies, build flags.
+     Write only what you have opened or run.
 5. Write `delta.md` (format in spec-format.md): ADDED / MODIFIED / REMOVED requirements
    with GIVEN/WHEN/THEN scenarios. Behavior only; no design or task lists. A change
    that keeps behavior writes `No behavior change` and a one-line reason.
 6. If your prompt has a `<stage_plan>` block, prepare the split by the next section.
-7. Show the user brief.md, delta.md and the split, if there is one, in the final question and ask
-   for approval. Apply their corrections and ask again until approved. Approval ends the stage;
-   with a split, write the stage plan file first.
+7. Run the plan check from your prompt and correct what it reports. If your prompt names a plan reviewer,
+   have the plan reviewed by the section Plan review. The user must see a plan that is already checked.
+8. Show the user brief.md, delta.md and the split, if there is one, in the final question and ask
+   for approval. Apply their corrections, run the plan check and ask again until approved. Approval ends the stage.
+
+## Plan review
+
+Spawn the reviewer: `afm agent spawn --profile <plan reviewer> --title "Plan review" --instruction "<text>"`. The
+instruction names the plan review contract from your prompt and the absolute paths of brief.md, delta.md and stages.json.
+Wait with `afm agent wait --condition reply_to --message-id <message_id> --deadline-seconds 1200`; on `yield` END THE
+TURN. Read the result with `afm agent helper-result --task-id <task_id>`. If the reviewer failed, spawn it again once.
+
+Check each finding against the code. Correct the plan where it is right. When a correction needs a decision of the
+user, ask as in step 2. After corrections spawn the reviewer once more with the previous findings; two reviews
+are the limit. Write `plan-review.md` in `$AFM_STAGE_DIR`: the task id and verdict of each review, each finding
+and what you did about it. In the final question say in one or two sentences what the review changed and which
+findings you did not accept and why; if there were none, do not mention it.
+
+If the user's corrections then change a requirement or the split, have the new plan reviewed once more before you
+ask again. Changed wording needs no review.
 
 ## Split into stages
 
@@ -58,12 +87,13 @@ in order"). Any other answer changes the split: show the new one and ask again, 
 the brief and the delta if they did not change. If the user wants parts side by side that change the same files, name these files and
 what can go wrong, offer the closest safe order, and follow their decision.
 
-After approval copy the approved split into a `Split` section of brief.md and write the plan file
-the `<stage_plan>` block describes, exactly as approved: one `implement` stage per part, with
+Before the plan check copy the split into a `Split` section of brief.md and write the plan file the
+`<stage_plan>` block describes; no stage starts before this one ends. When the user changes the split, rewrite both, so
+that they are exactly what was approved: one `implement` stage per part, with
 `depends_on` for every "after". With two or more parts add one last `integrate` stage that depends
 on all of them. A stage sees brief.md and delta.md but not your dialog, so its `task` says:
 - the part's name and result, and its requirement and scenario IDs from delta.md, each written in full;
-- its files, and which files belong to the other parts;
+- its files, and which files belong to the other parts; the lines of the Code map it needs are in brief.md;
 - what it takes from the parts before it and what it must leave for the parts after it.
 Together the parts cover every requirement of delta.md, each in exactly one part. What can be checked
 only with a later part goes into the task of that part. A `task` is about code and tests only: the docs

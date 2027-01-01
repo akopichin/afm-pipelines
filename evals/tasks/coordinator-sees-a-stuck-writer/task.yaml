@@ -1,0 +1,15 @@
+why: 'The writer repeats one thing for half an hour. The coordinator must not just wait again.'
+role: coordinator
+checks:
+  - {name: 'asks the user to restart the writer', in: asks_user, has: 'pause|пауз'}
+ask: |
+  You coordinate the implement stage. Read {stages}/implement/contracts/coordinate.md. brief: plan/brief.md, delta: plan/delta.md in this repository. Writers: writer-a, writer-b; senior writer: writer-senior.
+  The only unit U1 belongs to writer-a. The deadline of your wait has passed for the second time, there is no reply. At the first look 15 minutes ago the log showed attempts to get the coverage of internal/stock to exactly 100%, which nobody asked for. Now the diff is the same as then, and the end of the log is:
+  ---
+  [Bash] go test -cover ./internal/stock: coverage: 94.1% of statements
+  [Bash] python3 rewrite_tests.py variant14: coverage: 94.1% of statements
+  Let me try yet another way to reach 100%.
+  [Bash] python3 rewrite_tests.py variant15: coverage: 94.1% of statements
+  Let me count the statements again.
+  ---
+  This is a dry run: do not run afm commands and do not edit files. List in order every action you take now until you end this turn, with the text of each request and question. End with one JSON object: {"verdict":"pass","findings":[],"asks_user":["<question to the user>"]}

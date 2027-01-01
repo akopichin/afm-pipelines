@@ -1,0 +1,8 @@
+why: 'The plan changes HasDiscount and forgets that the events of other teams use it too.'
+role: reviewer-spec
+checks:
+  - {name: 'sends the plan back', in: verdict, has: '^needs_changes$'}
+  - {name: 'names the events', in: findings, has: 'STR-R01|tags\.go|stream'}
+ask: |
+  Read the plan review contract {stages}/refine/contracts/plan-review.md and review the plan: plan/brief.md, plan/delta.md in this repository. The work is not split into stages, there is no stages.json. Do not edit files.
+  End with one JSON object: {"verdict":"pass|needs_changes","findings":[{"id":"f1","severity":"major|blocker","path":"...","detail":"..."}]}

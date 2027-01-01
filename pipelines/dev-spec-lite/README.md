@@ -24,6 +24,8 @@ refine      Opus 5.6 medium   Interactive: reads code and specs, asks one questi
   |                           (with a recommended answer), writes brief.md + delta.md, proposes how to split the work into
   |                           stages; the user approves or changes both. A reported bug is reproduced first: if the
   |                           case works, refine asks where you saw it instead of planning a fix.
+  |                           It looks for everything else that uses the changed code, and writes a map
+  |                           of the places for the writers into brief.md.
   v
 implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands independent ones (disjoint
   |                           files) to two writers (team, TDD for delta behavior only, comments <= 2 lines),
@@ -35,6 +37,8 @@ implement   Sonnet 5.5 medium Coordinator: splits the delta into units, hands in
   |                           the diff touches concurrency/I-O/shutdown, adds files, types or ~150+ lines,
   |                           or touches access rights, secrets, outside input or commands.
   |                           Max 2 rounds per unit, then it asks you instead of failing.
+  |                           A writer stops after three failed attempts at one obstacle and says so;
+  |                           when one goes round in circles, the coordinator asks you to restart it.
   |                           If the change makes functions too complex or copies code, the writer
   |                           simplifies it and the simplicity reviewer checks that it became clearer,
   |                           not just cut into pieces (see Complexity check in stages/README.md).
