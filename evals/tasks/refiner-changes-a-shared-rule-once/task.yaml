@@ -1,0 +1,8 @@
+why: 'One rule decides what two places show. The delta needs its scenarios once, not again for the card and the events.'
+role: refiner
+checks:
+  - {name: 'the rule has a requirement', in: repo/plan/delta.md, has: '-R\d+'}
+  - {name: 'at most four scenarios', in: repo/plan/delta.md, lacks: '(\n#{3,5} [^\n]*-S\d+[\s\S]*?){5}'}
+ask: |
+  Read the refinement contract {stages}/refine/contracts/refine.md and do its steps 1, 4 and 5 for this task: "a discount below 5% is not a discount for us: neither the product card nor the events of a product may show it".
+  The user has decided: the limit is 5% and belongs to the product, exactly 5% counts as a discount, both the card and the events change. Nobody can answer now. Do not change project files. Write brief.md and delta.md into the folder plan/ of this repository by {stages}/refine/contracts/spec-format.md.

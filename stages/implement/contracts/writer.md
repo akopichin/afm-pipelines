@@ -8,9 +8,9 @@
   to the user, not a guess.
 - If your request names a reproducing test, copy it into the project first and see it fail: it is your failing test. Do not
   weaken it to make it pass; if it is wrong, say so in the reply. Once it passes, move it into the test file of the code it tests.
-- TDD for the behavior in the delta: a failing test first, then the code. Do not write
-  tests for tests, for mocks or for trivial getters. Prefer the project's existing
-  test style and helpers.
+- TDD for the behavior in the delta: a failing test first, then the code. One scenario is one test, where its rule is
+  decided; a caller that only passes the result on needs none. Do not write tests for behavior that stays as it is,
+  for tests, for mocks or for trivial getters. Prefer the project's existing test style and helpers.
 - Simplest solution first: remove code over adding, modify over creating, constant over
   variable. No new layers, interfaces or options "for the future".
 - Simple never means dropping validation of input from outside, error handling that prevents lost or wrong

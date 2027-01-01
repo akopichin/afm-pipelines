@@ -38,12 +38,16 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
      place as `path` and symbol with a few words, no quotes of code:
      Change - the places to edit;
      Also used by - every other user of them from step 1, each "changes, <ID>" or "stays";
-     Tests - the test files to extend, the closest existing test to copy, the exact command that runs one test;
+     Tests - for each scenario the one test file where its rule is decided, the closest existing test to copy with the
+     helper that builds its data, the exact command that runs one test: run it once;
      Traps - what a newcomer to this project would trip over here: generated or vendored copies, build flags.
      Write only what you have opened or run.
 5. Write `delta.md` (format in spec-format.md): ADDED / MODIFIED / REMOVED requirements
    with GIVEN/WHEN/THEN scenarios. Behavior only; no design or task lists. A change
    that keeps behavior writes `No behavior change` and a one-line reason.
+   Every scenario costs the writer a test. Give a changed rule its scenarios once, in the spec that owns the rule; a
+   requirement of another spec that only relies on it is MODIFIED when its text becomes wrong, with a link to the
+   rule and no scenarios of its own. What stays as it is gets no scenario: it goes into the Code map as "stays".
 6. If your prompt has a `<stage_plan>` block, prepare the split by the next section.
 7. Run the plan check from your prompt and correct what it reports. If your prompt names a plan reviewer,
    have the plan reviewed by the section Plan review. The user must see a plan that is already checked.

@@ -17,7 +17,7 @@ Check:
   that run side by side change different files.
 
 The user's decisions in the brief are not yours to change: report one only when it cannot work, and say why. Style,
-wording and other possible designs are not findings.
+wording, other possible designs and tests for behavior that stays the same are not findings.
 
 Report only what would give wrong or missing behavior or a part that cannot be done. Each finding names the file, the
 place, the consequence and the smallest fix, with severity `major`, or `blocker` when the plan cannot be carried out.
