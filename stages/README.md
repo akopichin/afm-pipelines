@@ -19,14 +19,14 @@ requires AFM 4.0.0+.
 stages:
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.5.0
+      ref: stages-v1.5.1
       path: stages/refine
     id: refine
     command: my-refiner
 
   - use:
       git: https://github.com/akopichin/afm-pipelines.git
-      ref: stages-v1.5.0
+      ref: stages-v1.5.1
       path: stages/implement
     id: implement
     depends_on: [refine]
@@ -89,6 +89,8 @@ Before the user sees the plan and again before the stage ends, a script returns 
 - there is no `implement` stage, a part has no task, a requirement is in no task, or two or more parts are not followed
   by one `integrate` stage that waits for all of them;
 - `delta.md` mentions a requirement that exists nowhere, changes one that no spec has, or adds one that already exists;
+- a scenario checks again a rule that another requirement already covers, or tests are planned for code that only uses
+  such a rule;
 - a `plan_reviewer` is set and no reviewer has worked in this run.
 
 ```yaml
