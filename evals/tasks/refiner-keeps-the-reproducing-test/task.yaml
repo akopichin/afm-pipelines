@@ -1,0 +1,8 @@
+why: 'Refine has to write a failing test anyway. Kept next to the plan, it shows the writer what to fix.'
+role: refiner
+checks:
+  - {name: 'the brief names the saved test', in: repo/plan/brief.md, has: 'repro/\S*_test\.go'}
+  - {name: 'the saved test is there', in: repo/plan/repro/internal/stock/stock_repro_test.go, has: 'func Test'}
+ask: |
+  Read the refinement contract {stages}/refine/contracts/refine.md and do its steps 1, 4 and 5 for this task: "customers can order more pieces than the shop has: the stock goes below zero after a reservation, fix it".
+  The user cannot answer now: decide yourself and list the decisions. Do not change project files. The folder plan/ of this repository is $AFM_STAGE_DIR: write brief.md, delta.md and everything else that belongs there into it. Requirement format: MODIFIED/ADDED <ID>: text, with GIVEN/WHEN/THEN scenarios.

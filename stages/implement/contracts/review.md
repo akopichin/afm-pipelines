@@ -22,6 +22,12 @@ say, name the load you assume. Look for:
 The failing scenario is then the numbers: how many calls, how much memory, which replica gives the wrong answer.
 What the real load does not reach is not a finding.
 
+## Sets
+
+When the change adds or treats differently a member of a set - a status, type, flag, event, error - search the repository
+for every other place that lists or compares members of that set, unchanged files included. Ask of each what it does
+with the new or changed member. A place that now gives a wrong result is a finding of this change.
+
 ## Complexity
 
 Only when your request names this section, or in the final verify when `complexity/returned.jsonl` exists in the stage

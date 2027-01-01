@@ -21,8 +21,8 @@ stage:
     - {name: delta, path: ./delta.md}
   prompt: |
     Read and follow ${pack.dir}/contracts/refine.md and
-    ${pack.dir}/contracts/spec-format.md. Do not edit project files, except a throwaway test that
-    reproduces a reported bug; delete it at once.
+    ${pack.dir}/contracts/spec-format.md. Do not edit project files, except a test that
+    reproduces a reported bug; move it to $AFM_STAGE_DIR/repro at once.
     - plan check, from the project root: python3 -B "${pack.dir}/scripts/check_plan.py" "$AFM_STAGE_DIR"
     - plan reviewer, a collaboration profile: ${params.plan_reviewer}; its contract: ${pack.dir}/contracts/plan-review.md
   verify:

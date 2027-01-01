@@ -37,6 +37,7 @@ Per unit send one self-contained request: `afm agent send --to <writer> --kind r
 Include the unit id, owned files, the delta requirement IDs, acceptance, the Checks from brief.md,
 TDD (failing test first, evidence in the reply), the path of the writer contract, and word for word the lines of the
 Code map in brief.md that concern this unit: places, other users that must stay the same, the test to copy, its command, traps.
+When brief.md names a reproducing test, the unit that fixes the bug gets its path and the place to copy it to.
 Record `git rev-parse HEAD` plus dirty state as the unit baseline. Send all independent requests
 first, record each message_id, then register ONE `afm agent wait --condition reply_to_all
 --message-ids <ids> --deadline-seconds 900`. On `yield` END THE TURN; never poll or sleep.

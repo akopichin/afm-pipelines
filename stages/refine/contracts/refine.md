@@ -7,8 +7,10 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
 1. Read AGENTS.md/CLAUDE.md, the specs index (`specs/README.md`) and the specs of the
    domains the task touches, then the code they point to. Prefer reading to asking:
    never ask what the code or specs already answer.
-   For a bug, first make it happen: run the reported case on the current code with a throwaway test, then delete
-   the test. Put the case and the wrong result into brief.md. If the result is right, there is nothing to fix yet:
+   For a bug, first make it happen: run the reported case on the current code with a test that checks the right
+   result and fails. Then move the test out of the project to `$AFM_STAGE_DIR/repro/<its path in the project>`, named
+   like `<package>_repro_test.go` so that it replaces no file; the writer starts from it. Put the case, the wrong result, the
+   path of the saved test and the place to copy it to into brief.md. If the result is right, there is nothing to fix yet:
    tell the user what you ran and ask where they saw it. Until they answer, delta.md says `No behavior change`.
    Unusual input that gives some other wrong result is another bug: name it to the user, do not plan its fix.
    If the case cannot be run here, say so and why in brief.md and go on from the code.

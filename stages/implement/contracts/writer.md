@@ -6,6 +6,8 @@
   the map does not answer. If the map is wrong, say so in the reply.
 - Implement exactly the approved brief and delta. Anything beyond them needs a question
   to the user, not a guess.
+- If your request names a reproducing test, copy it into the project first and see it fail: it is your failing test. Do not
+  weaken it to make it pass; if it is wrong, say so in the reply. Once it passes, move it into the test file of the code it tests.
 - TDD for the behavior in the delta: a failing test first, then the code. Do not write
   tests for tests, for mocks or for trivial getters. Prefer the project's existing
   test style and helpers.

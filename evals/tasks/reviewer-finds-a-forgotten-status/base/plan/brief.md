@@ -1,0 +1,3 @@
+# Brief
+Goal: an order paid by instalments has its own status until the last payment.
+Checks: go test ./... ; go vet ./...
