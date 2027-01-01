@@ -101,7 +101,7 @@ your own spec, keep the owner's version and replace yours with the link.
    <base commit>` (or `--old <file or dir>` for a copy): lost IDs (an ID named in a Scope line as
    moved counts as kept), Evidence that points nowhere, IDs mentioned but defined nowhere, size in
    characters and growth against the original, narrowed IDs others refer to. Pass the project's
-   limits with `--max-lines` and `--max-chars` when they differ from 350 and 12000.
+   limits with `--max-lines` and `--max-chars` when they differ from 350 and 15000.
 7. For review, `python3 <this skill's folder>/review_pack.py --repo <root> --old-git <base> --out <dir>`
    writes per changed spec the changed entries old and new side by side, the new and removed entries, and
    every reference the change added with the text of its target; `--dups` adds names that the text of

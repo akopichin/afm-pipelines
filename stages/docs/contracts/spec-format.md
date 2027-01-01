@@ -14,7 +14,7 @@ The project's `specs/README.md` comes first; the skill fills in what it leaves o
 - Every requirement has Evidence: a file path plus a symbol or test name, no line numbers. Name the
   code that decides the rule and the test that checks it. When many files repeat the same call,
   name the shared code and one test, not every file.
-- Size limits are the project's; without them 350 lines and 12 000 characters. When a change does
+- Size limits are the project's; without them 350 lines and 15 000 characters. When a change does
   not fit, split at once: move a coherent group of entries, with their IDs and text unchanged, into
   a subdomain that shares the prefix, and update `specs/README.md`. Never drop requirements and
   never reword entries outside the delta to win characters.

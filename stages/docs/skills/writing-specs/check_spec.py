@@ -116,7 +116,7 @@ def main():
     ap.add_argument("--old-git", metavar="REV", help="previous version: the same paths at this git revision")
     ap.add_argument("--specs", help="all specs of the project, for references (default: <repo>/specs)")
     ap.add_argument("--max-lines", type=int, default=350)
-    ap.add_argument("--max-chars", type=int, default=12000, help="characters, not bytes")
+    ap.add_argument("--max-chars", type=int, default=15000, help="characters, not bytes")
     a = ap.parse_args()
     repo = pathlib.Path(a.repo)
     specs_dir = pathlib.Path(a.specs) if a.specs else repo / "specs"
