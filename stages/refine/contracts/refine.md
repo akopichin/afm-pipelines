@@ -38,8 +38,9 @@ Goal: understand the task and remove every unclear point BEFORE any code is writ
      place as `path` and symbol with a few words, no quotes of code:
      Change - the places to edit;
      Also used by - every other user of them from step 1, each "changes, <ID>" or "stays";
-     Tests - for each scenario the one test file where its rule is decided, the closest existing test to copy with the
-     helper that builds its data, the exact command that runs one test: run it once;
+     Tests - for each scenario of delta.md the one test file where its rule is decided, the closest existing test to copy
+     with the helper that builds its data, the exact command that runs one test: run it once. Existing tests whose expected
+     values change. No other tests: none for callers, none for what stays;
      Traps - what a newcomer to this project would trip over here: generated or vendored copies, build flags.
      Write only what you have opened or run.
 5. Write `delta.md` (format in spec-format.md): ADDED / MODIFIED / REMOVED requirements

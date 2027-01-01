@@ -1,7 +1,7 @@
 schema_version: 2
 kind: stage
 name: refine
-version: 1.4.0
+version: 1.4.1
 description: Interactive refinement of a task - reads code and specs, asks one question at a time, writes brief.md and delta.md, can have them reviewed by another model and gets the user's approval; in a flow with planned stages also agrees with the user how to split the work. Needs git and python3; a plan reviewer needs collaboration.
 resources:
 - contracts

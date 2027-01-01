@@ -36,7 +36,7 @@ The project's `specs/README.md` comes first; the skill fills in what it leaves o
 
 ## MODIFIED
 ### <domain>/<PFX>-R03 <title>
-<the complete new requirement text with all its scenarios>
+<the complete new requirement text with its existing scenarios; a new scenario only for a rule it owns>
 
 ## REMOVED
 ### <domain>/<PFX>-R07 <title>

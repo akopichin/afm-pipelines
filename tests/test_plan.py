@@ -19,7 +19,7 @@ def join(*after):
 
 
 class PlanTest(unittest.TestCase):
-    def check(self, stages, delta=DELTA, spec=SPEC, review=None, reviewer="none"):
+    def check(self, stages, delta=DELTA, spec=SPEC, review=None, reviewer="none", brief=""):
         with tempfile.TemporaryDirectory() as run:
             project, folder = Path(run, "project"), Path(run, "refine")
             Path(project, "specs/notes").mkdir(parents=True)
@@ -30,6 +30,7 @@ class PlanTest(unittest.TestCase):
             if review is not None:
                 Path(folder, "plan-review.md").write_text(review, "utf-8")
             Path(folder, "delta.md").write_text(delta, "utf-8")
+            Path(folder, "brief.md").write_text(brief, "utf-8")
             if stages is not None:
                 text = stages if isinstance(stages, str) else json.dumps({"version": 1, "stages": stages})
                 Path(folder, "stages.json").write_text(text, "utf-8")
@@ -45,6 +46,16 @@ class PlanTest(unittest.TestCase):
         code, output = self.check(*args, **kwargs)
         self.assertEqual(code, 1, output)
         self.assertIn(text, output)
+
+    def test_a_used_rule_is_not_checked_again(self):
+        rule = "## ADDED\n### notes/NOTE-R04 Tags\nAt most five tags.\n#### NOTE-S20 Limit\n- GIVEN six tags THEN an error. (NOTE-R04)\n"
+        user = rule + "### notes/NOTE-R06 Import\nImport limits tags by NOTE-R04.\n"
+        self.accepted(None, user, brief="- NOTE-S20: `notes/tags_test.go`\n- change the value in `notes/import_test.go`\n")
+        self.refused("NOTE-S21 check again", None, user + "#### NOTE-S21 Import\n- GIVEN six tags THEN an error. (NOTE-R06, NOTE-R04)\n")
+        self.refused("NOTE-S21 check again", None, user + "#### NOTE-S21 Import\n- GIVEN six tags THEN an error.\n")
+        self.refused("plans tests for NOTE-R06", None, user, brief="- NOTE-R06: `notes/import_test.go`\n")
+        # a rule of its own keeps its scenario
+        self.accepted(None, user + "#### NOTE-S21 Empty file\n- GIVEN an empty file THEN an error. (NOTE-R06)\n")
 
     def test_good_plans(self):
         self.accepted([part("a", "NOTE-R04, NOTE-R05")])

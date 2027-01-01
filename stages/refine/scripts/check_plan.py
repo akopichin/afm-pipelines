@@ -41,6 +41,34 @@ def id_problems(delta, in_specs):
     return found
 
 
+def double_work(delta, brief):
+    """Scenarios and tests that check a rule once more where it is only used. Each costs the writer a test."""
+    owner, rules, links, scenarios = "", None, {}, {}
+    for line in delta.splitlines():
+        names = [name for name in ID.findall(line) if "-R" in name]
+        if line.startswith("### ") and names:
+            owner, rules = names[0], links.setdefault(names[0], set())
+        elif line.startswith("####"):
+            heading, rules = ID.search(line), set()
+            if heading:
+                scenarios[heading.group()] = (owner, rules)
+        elif rules is not None:
+            rules.update(names)
+    tested, found = {owner for owner, _ in scenarios.values()}, []
+    # a scenario that names no rule is judged by the links of its requirement
+    repeats = [name for name, (owner, own) in scenarios.items() if ((own or links.get(owner, set())) - {owner}) & tested]
+    if repeats:
+        found.append(f"{', '.join(repeats)} check again a rule that already has its scenarios: delete them, keep the "
+                     "requirement with its link")
+    callers = {name for name, used in links.items() if name not in tested and used & tested}
+    planned = [name for line in brief.splitlines() if "_test." in line and not re.search(r"-S\d", line)
+               for name in ID.findall(line) if name in callers]
+    if planned:
+        found.append(f"the Code map plans tests for {', '.join(dict.fromkeys(planned))}, which only use a tested rule: delete "
+                     "these tests. Existing tests whose expected values change stay")
+    return found
+
+
 def before(stages, stage_id):
     """Every stage that is finished when stage_id starts."""
     seen, queue = set(), [stage_id]
@@ -87,7 +115,7 @@ def main():
     try:
         delta = (folder / "delta.md").read_text("utf-8")
         in_specs = {name for file in Path("specs").rglob("*.md") for name in ID.findall(file.read_text("utf-8"))}
-        found = id_problems(delta, in_specs)
+        found = id_problems(delta, in_specs) + double_work(delta, (folder / "brief.md").read_text("utf-8"))
         plan = folder / "stages.json"
         if plan.exists():
             found += split_problems(json.loads(plan.read_text("utf-8")), delta)
