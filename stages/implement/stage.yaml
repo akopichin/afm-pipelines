@@ -1,7 +1,7 @@
 schema_version: 2
 kind: stage
 name: implement
-version: 1.4.0
+version: 1.4.1
 description: Implementation of an approved brief and delta, or of one part of them - a coordinator with writers, reviewers chosen by each unit's diff, a check that the code did not get more complex, final read-only verify. Needs collaboration, git, uv, npm, writers in the flow's team and reviewer profiles.
 resources:
 - contracts
@@ -34,6 +34,9 @@ stage:
     - complexity check: uv run --script "${pack.dir}/scripts/complexity.py" check --limit ${params.complexity_limit}
   verify:
     steps:
+      - name: "Summary says what was not verified"
+        run: grep -q '^## Not verified' "$AFM_STAGE_DIR/execution_summary.md" || { echo 'execution_summary.md has no section "## Not verified", see Finish in coordinate.md. Write none when nothing is left.'; exit 1; }
+        timeout: 1m
       - name: "Complexity"
         run: uv run --script "${pack.dir}/scripts/complexity.py" check --limit ${params.complexity_limit}
         timeout: 5m
