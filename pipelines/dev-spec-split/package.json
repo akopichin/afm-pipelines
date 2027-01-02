@@ -1,7 +1,7 @@
 {
   "name": "afm-pipeline-dev-spec-split",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scripts": {
     "test": "node --test tests/planning.test.mjs tests/c4.test.mjs",
     "test:browser": "node tests/browser.test.mjs"

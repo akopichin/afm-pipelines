@@ -83,6 +83,12 @@ ownership; confirm the writer and its modifying commands stopped before handoff.
 Handle confirmed terminal CLI/connection failures immediately under the health
 reference's replacement protocol, without waiting for the original task deadline.
 
+A final reply that starts with `BLOCKED` names an obstacle the writer could not pass
+in three attempts. If the plan, the delta or the code settles it, answer once with a
+new linked request to the same writer. Otherwise, or on its second `BLOCKED` for the
+same logical task, apply the afm-dev-escalation skill. A missing tool or access is an
+infrastructure problem, not a failed repair.
+
 Inspect actual changes, ownership and required evidence before accepting work.
 The writer's edits are already in the shared tree: never reapply its diff. Missing
 test-first evidence cannot be invented from a green tree. During a review batch,

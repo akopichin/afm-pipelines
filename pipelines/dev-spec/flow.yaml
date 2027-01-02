@@ -171,7 +171,9 @@ stages:
       related points. The planning skill supplies discovery/decomposition techniques;
       use afm-dev-refinement to clarify the requested outcome and consult grounded
       evidence before asking material questions. This flow owns approval, review,
-      delegation and commits. Leave product code and canonical specs alone in Plan.
+      delegation and commits. Leave product code and canonical specs alone in Plan,
+      except a test that reproduces a reported bug: the planning skill moves it to
+      $AFM_STAGE_DIR/repro at once.
 
       Use ordinary written planning by default. Do not offer visual grooming or
       ask a planning-mode question. Write dev-plan.md/project.json, discuss them
@@ -284,7 +286,7 @@ stages:
       - high: concurrency, persistence, broad refactors or trust boundaries require
         independent architecture consultation; the minimum names security for changed
         trust boundaries and design for structural risk.
-      Count at least three reviewers per section in the projected helper count.
+      Count at least three reviewers per section, and two plan reviews, in the projected helper count.
       UX consultation is useful for new/ambiguous interactions or prototypes, not
       obligatory for every task. Keep sections coherent; no microscopic sections
       created just to trigger more review. Spawn the selected consultants using
@@ -304,6 +306,8 @@ stages:
       scenarios to plan tasks and live criteria or justified non_live checks;
       criteria for retained behavior outside the delta omit scenario.
       Run the frozen helper spec-plan before rendering C4 or sealing the workshop.
+      Then have the plan reviewed by the planning skill's "Independent review before
+      approval" and record it in plan-review.md; the plan verify step relies on it.
       The generated c4-approval.md includes the full delta or skip reason.
       Before approval, read bootstrap/planning/C4.md. Describe the affected
       architecture in c4.json using real source references and task IDs from the

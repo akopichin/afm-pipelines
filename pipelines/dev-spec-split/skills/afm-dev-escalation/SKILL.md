@@ -14,6 +14,7 @@ and other skills refer to it instead of restating thresholds.
 | --- | --- |
 | Initial work, first correction | Ordinary backend/frontend writer |
 | 2 rejected candidate rounds or 2 failed repairs | Astra (`rescue-architect`) diagnoses, then Opus (`opus`) implements; never a third ordinary correction |
+| A writer's `BLOCKED` that the coordinator cannot settle, or its 2nd `BLOCKED` | The same route: Astra diagnoses, then Opus implements |
 | 1st rejected post-escalation candidate | User decision before another bounded Astra/Opus attempt; Fabula stays idle |
 | `escalation.post_escalation_rejected_rounds >= 2` | Fabula (`fabula`) verifies findings/design read-only |
 | After accepted Fabula verification | At most ONE bounded Fabula residual repair (`escalation.fabula_repair_used`), then fresh independent acceptance |
@@ -24,7 +25,11 @@ and other skills refer to it instead of restating thresholds.
 Initial implementation and the first correction belong to backend/frontend
 writers. After **two rejected candidate rounds for the same logical work item**,
 escalate before a third correction/review round. Two unsuccessful repairs also
-trigger escalation even if they failed checks before review. A lower explicit
+trigger escalation even if they failed checks before review. So does a `BLOCKED` reply
+about the product or its tests that the coordinator cannot settle from the plan, the
+delta or the code, and a second `BLOCKED` for the same logical task; record the reply
+as the trigger. `BLOCKED` from Opus or Fabula is a concrete blocker for the user's
+decision. A lower explicit
 flow ceiling still applies; a higher budget never postpones this checkpoint.
 
 A round is the complete selected review batch for one candidate: two reviewers

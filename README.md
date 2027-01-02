@@ -17,8 +17,8 @@ assembles recipes/profiles in memory without editing your configuration.
 | [dev-pipeline](pipelines/dev-pipeline/README.md) | Deprecated, use [dev-spec](pipelines/dev-spec/README.md). Plan, implement, review, exercise, document and commit a project change. |
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.17.2
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.17.2 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.18.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.18.0 \
   --worktree my-change --pipeline-options ./pipeline-options.yaml
 ```
 

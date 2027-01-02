@@ -1,6 +1,6 @@
 schema_version: 2
 name: dev-spec-split
-version: 1.0.0
+version: 1.1.0
 description: Trial. dev-spec whose planner also proposes how to split the work into stages. You approve one piece
   or several parts in order; a last stage checks the parts together.
 entrypoint: flow.yaml

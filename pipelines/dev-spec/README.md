@@ -1,18 +1,18 @@
 # dev-spec v2
 
-[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.12.0)
+[Add to AFM Desktop](afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.18.0)
 
 macOS command when viewing on GitHub.
 
 ```sh
-open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.12.0'
+open 'afm://library/install?source=https%3A%2F%2Fgithub.com%2Fakopichin%2Fafm-pipelines%2F%2Fpipelines%2Fdev-spec%40v2.18.0'
 ```
 
 Requires AFM 3.5.0+. This is a manifest-v2 package; no installation is needed.
 
 ```sh
-afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0
-afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.12.0 \
+afm pipelines inspect github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.18.0
+afm run --pipeline github.com/akopichin/afm-pipelines//pipelines/dev-spec@v2.18.0 \
   --worktree my-dev-spec --idle-timeout 24h
 ```
 
@@ -41,10 +41,12 @@ bootstrap                    Script
   v
 plan                         ОпуПлан (Opus)
   |  Refines the task -> written plan or visual grooming on request -> delta.md.
+  |  A reported bug is reproduced first; other users of what changes are listed.
+  |  Солянка (Sol) reviews the plan before you see it.
   |  Generates C4 Before/After diagrams for the affected architecture.
   |  Shows the plan, C4 and delta in one approval dialog.
   |  May spawn Архопус (architecture) or ВасЮкс (UX) when needed.
-  |  Солянка (Sol) independently verifies the approved plan.
+  |  Солянка (Sol) verifies that the approved plan is the reviewed one.
   v
 implement                    ЛинусКор (Sonnet)
   |  Assigns work to ЛинусБи and/or ЛинусФи (Sonnet).

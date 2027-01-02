@@ -25,6 +25,22 @@ must not create a second request or another wait. Extra context does not replace
 the canonical work request. Apply the latest revision before further expensive
 work. Use the assigned check policy; leave broad checks to their declared gate.
 
+## Tests
+
+One scenario is one test, where its rule is decided. A caller that only passes the
+result on needs none, and neither does behavior that stays as it is. If your task names
+a saved reproducing test, copy it into the project first and see it fail: it is your
+failing test. Do not weaken it to make it pass; if it is wrong, say so in the reply.
+Once it passes, move it into the test file of the code it tests.
+
+## Stop at a dead end
+
+Three failed attempts at the same obstacle are the limit: a check that stays red, a
+size that does not fit, a tool that does not start. Do not try a fourth way. Leave the
+code in its best state and send the final linked reply starting with `BLOCKED`: the
+obstacle, what you tried and what each attempt gave, which assumption may be wrong,
+and what you need. That is a good reply, not a failure.
+
 ## Deliver once
 
 Provide test-first evidence where the project requires it. Report actual red/green

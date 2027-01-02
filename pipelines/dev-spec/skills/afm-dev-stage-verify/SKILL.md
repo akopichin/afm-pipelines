@@ -1,6 +1,6 @@
 ---
 name: afm-dev-stage-verify
-description: Checklists for the dev-spec AI verify step of the plan, implement, live-run and docs stages. Use when the flow's verify prompt names a stage section; not for helper reviews or implementation.
+description: Checklists for the dev-spec AI verify step of the plan, implement, live-run and docs stages. Use when the flow's verify prompt names a stage section, or when reviewing a plan before its approval; not for other helper reviews or implementation.
 ---
 
 # dev-spec stage verify
@@ -18,7 +18,33 @@ it defines the scope. Stay read-only, report missing evidence truthfully and do
 not demand wording polish, ceremonial requests to unselected roles or reviews
 the risk policy did not select. A summary reply alone is not a result.
 
+## Plan before approval
+
+For the helper that reviews `dev-plan.md`, `project.json` and `delta.md` before the
+user sees them. Approval, C4 and the question do not exist yet: their absence is not a
+finding. Read the code the change touches and apply the Delta, Fit, final source,
+Acceptance, Scopes and Escalation items of the Plan section below. Also check:
+
+- other users of what changes: search the repository yourself for every function, rule,
+  field, constant or event the plan alters. Each user has a requirement in the delta or
+  stands under `Also used by` as staying, and the planned place of the change really
+  leaves it the same;
+- where the plan relies on a value it does not produce - absent, empty, zero, a
+  default - open the code that fills this value: the case must be able to happen there;
+- a MODIFIED or REMOVED requirement loses nothing silently;
+- a reported bug has a saved failing test, or the reason why it could not be run.
+
+The user's recorded decisions are not yours to change: report one only when it cannot
+work, and say why. Tests for behavior that stays the same are not findings.
+
 ## Plan
+
+The plan was reviewed before approval. When `plan/plan-review.md` has a committed helper
+result, every finding has a disposition, and the SHA-256 of `dev-plan.md`, `project.json`
+and `delta.md` match the files that review read, check only the approval, the
+consultations, C4 and the planning mode. When a file changed after that review, check the
+change against the disposition or the user's answer that explains it. Without such a
+review check everything below.
 
 Inspect `plan/dev-plan.md`, `project.json`, `approval.md`, `delta.md` and any
 consultation evidence via the paths in the stage summary.

@@ -37,6 +37,11 @@ does not warrant a finding, repair or escalation. Enforce mandatory checks as
 specified; record missing required evidence as incomplete under the injected
 contract. A green check alone does not establish scenario coverage.
 
+When the change adds or treats differently a member of a set - a status, type, flag,
+event, error - search the repository for every other place that lists or compares
+members of that set, unchanged files included. A place that now gives a wrong result
+is a finding of this change, not a historical issue.
+
 For scoped check evidence, inspect changed inputs and their dependencies.
 Reuse unaffected observations; request a broader check only when the change
 can invalidate them or the approved acceptance contract requires it.

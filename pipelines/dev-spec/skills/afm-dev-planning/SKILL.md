@@ -23,12 +23,56 @@ Assign initial sections to backend/frontend writers. Leave `opus`,
 work: the afm-dev-escalation skill activates them. Map their profiles in
 `review.escalation_profiles` and reserve helper budget for that route.
 
+## Facts before the plan
+
+For a reported bug, first make it happen: run the reported case on the current code
+with a test that checks the right result and fails. Move the test out of the project
+at once, to `$AFM_STAGE_DIR/repro/<its path in the project>`, under a name that
+replaces no file. Put the case, the wrong result, the path of the saved test and the
+place to copy it to into the task that fixes the bug. If the result is right, there is
+nothing to fix yet: tell the user what you ran and ask where they saw it. If the case
+cannot be run here, say so and why in the plan. Then look for the same cause in other
+places and name them to the user as part of the scope.
+
+For every function, rule, field, constant or event the change alters, search the whole
+repository for its other users, and `specs/` for the requirements that describe them.
+List them in dev-plan.md under `Also used by`, each with one outcome:
+
+- changes: the delta has its requirement, and the user hears about it;
+- stays: the change is made in a place this user does not share.
+
+One scenario is one automated test, in the place where its rule is decided; name the
+closest existing test to copy. Callers that only pass the result on get no tests, and
+neither does behavior that stays as it is. Live criteria are chosen separately.
+
+## Plan details
+
 Explain WHAT changes and WHY for every implementation section/task, visual step,
 changed function, contract and planned check. Keep the current step's What/Why
 visible; other steps need their own explanations, not a shared first-step preamble.
 Name real source symbols and signatures, contract differences, preserved behavior
 and material tradeoffs. Distinguish observed code from proposed design and checks
 from completed verification. Explain categories with no applicable changes.
+
+## Independent review before approval
+
+The user must see a plan that is already checked. When dev-plan.md, project.json and
+delta.md are finished and spec-plan passes, and before rendering C4 or sealing the
+workshop, spawn one read-only helper with the profile of the correctness review. Its
+instruction names the review skills and the `Plan before approval` section of
+`afm-dev-stage-verify/SKILL.md`, and the absolute paths of the three files. Check each
+finding against the code and correct the plan where it is right; ask the user when a
+correction needs their decision. After corrections send the previous findings to one
+fresh helper; two reviews are the limit. Count both in the projected helper count.
+
+Write `plan-review.md`: task ID and verdict of each review, each finding with its
+disposition, and the SHA-256 of the three files the last review read and of their final
+versions. Tell the user in the approval question, in one or two sentences, what the review
+changed and which findings you did not accept and why. If the user's answer then changes a
+requirement, the scope or a section, have the plan reviewed once more before asking
+again. Changed wording needs no review.
+
+## Approval
 
 Discuss the written plan through the ordinary AFM dialog and obtain its single
 plan approval. Before approval follow bootstrap/planning/C4.md: create grounded
